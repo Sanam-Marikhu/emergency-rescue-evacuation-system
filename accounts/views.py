@@ -7,14 +7,70 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db import transaction, IntegrityError
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.http import HttpResponse, Http404,JsonResponse
 from django.contrib.staticfiles.finders import find
+from django.utils import translation
+from django.conf import settings
+from PIL import Image, UnidentifiedImageError
 
-from .forms import RegisterForm,IncidentForm
-from .models import Profile,Incident,IncidentStatusHistory
+from .forms import RegisterForm,IncidentForm,PublicIncidentForm
+from .models import Profile,Incident,IncidentStatusHistory, IncidentMedia
+
+def validate_incident_media(upload):
+    extension = upload.name.rsplit('.', 1)[-1].lower() if '.' in upload.name else ''
+
+    # Validate photos.
+    if extension in ['jpg', 'jpeg', 'png', 'webp']:
+
+        if upload.size > 5 * 1024 * 1024:
+            raise ValueError(
+                f'{upload.name}: Photo size must not exceed 5 MB.'
+            )
+
+        try:
+            image = Image.open(upload)
+            image.verify()
+
+            if image.format not in ['JPEG', 'PNG', 'WEBP']:
+                raise ValueError('Unsupported photo format.')
+
+        except (UnidentifiedImageError, OSError, SyntaxError):
+            raise ValueError(
+                f'{upload.name}: Invalid or unsupported image.'
+            )
+
+        finally:
+            upload.seek(0)
+
+        return 'photo'
+
+    # Validate videos.
+    elif extension in ['mp4', 'mov', 'webm']:
+
+        if upload.size > 25 * 1024 * 1024:
+            raise ValueError(
+                f'{upload.name}: Video size must not exceed 25 MB.'
+            )
+
+        header = upload.read(12)
+        upload.seek(0)
+
+        is_mp4_or_mov = len(header) >= 8 and header[4:8] == b'ftyp'
+        is_webm = header.startswith(b'\x1a\x45\xdf\xa3')
+
+        if not (is_mp4_or_mov or is_webm):
+            raise ValueError(
+                f'{upload.name}: Invalid or unsupported video file.'
+            )
+
+        return 'video'
+
+    raise ValueError(
+        f'{upload.name}: Only JPG, PNG, WEBP, MP4, MOV and WEBM files are allowed.'
+    )
 
 def service_worker(request):
     file_path = find('accounts/service-worker.js')
@@ -32,6 +88,67 @@ def service_worker(request):
     response['Cache-Control'] = 'no-cache'
 
     return response
+
+
+@require_POST
+def change_language(request):
+    language = request.POST.get('language')
+
+    if language not in ['en', 'ne']:
+        messages.error(request, 'Invalid language selection.')
+        return redirect(request.META.get('HTTP_REFERER', 'home'))
+
+    if request.user.is_authenticated:
+        # Save the preference to this user's profile.
+        profile = request.user.profile
+        profile.preferred_language = language
+        profile.save(update_fields=['preferred_language'])
+
+    translation.activate(language)
+
+    response = redirect(request.META.get('HTTP_REFERER', 'home'))
+
+    if not request.user.is_authenticated:
+        # Save the visitor's temporary language preference.
+        response.set_cookie(
+            settings.LANGUAGE_COOKIE_NAME,
+            language,
+            max_age=60 * 60 * 24 * 30,
+            samesite='Lax'
+        )
+
+    return response
+
+
+
+@require_POST
+def change_theme(request):
+    theme = request.POST.get('theme')
+
+    if theme not in ['light', 'dark']:
+        messages.error(request, 'Invalid theme selection.')
+        return redirect(request.META.get('HTTP_REFERER', 'home'))
+
+    if request.user.is_authenticated:
+        # Save the preference to this user's profile.
+        profile = request.user.profile
+        profile.theme = theme
+        profile.save(update_fields=['theme'])
+
+    response = redirect(request.META.get('HTTP_REFERER', 'home'))
+
+    if not request.user.is_authenticated:
+        # Save the visitor's temporary theme preference.
+        response.set_cookie(
+            'rescueconnect_theme',
+            theme,
+            max_age=60 * 60 * 24 * 30,
+            samesite='Lax'
+        )
+
+    return response
+
+
 
 def redirect_user(user):
     """Redirect users according to their role."""
@@ -89,8 +206,10 @@ def login_view(request):
             user = form.get_user()
             login(request, user)
 
+            response = redirect_user(user)
+
             messages.success(request, 'You are now logged in.')
-            return redirect_user(user)
+            return response
 
     else:
         form = AuthenticationForm(request)
@@ -98,12 +217,19 @@ def login_view(request):
     return render(request, 'accounts/login.html', {'form': form})
 
 
+
 @login_required
 def logout_view(request):
     if request.method == 'POST':
         logout(request)
+        translation.deactivate()
+
+        response = redirect('login')
+        response.delete_cookie('rescueconnect_theme')
+        response.delete_cookie(settings.LANGUAGE_COOKIE_NAME)
+
         messages.success(request, 'You have logged out.')
-        return redirect('login')
+        return response
 
     return redirect_user(request.user)
 
@@ -111,7 +237,136 @@ def logout_view(request):
 def home_view(request):
     return render(request, 'accounts/home.html')
 
+def public_report_incident(request):
 
+    if request.method == 'POST':
+        form = PublicIncidentForm(request.POST, request.FILES)
+
+        if form.is_valid():
+
+            # Validate uploaded photos and videos.
+            uploaded_media = request.FILES.getlist('media')
+            validated_media = []
+
+            try:
+                for uploaded_file in uploaded_media:
+                    media_type = validate_incident_media(uploaded_file)
+                    validated_media.append((uploaded_file, media_type))
+
+            except ValueError as error:
+                messages.error(request, str(error))
+                return render(
+                    request,
+                    'accounts/public_report_incident.html',
+                    {'form': form}
+                )
+
+            # Prepare the anonymous incident.
+            incident = form.save(commit=False)
+            incident.reporter = None
+            incident.status = 'pending'
+
+            # Ensure every public report has a UUID reference.
+            if not incident.public_reference:
+                incident.public_reference = uuid.uuid4()
+
+            incident.calculate_priority()
+
+            # Save incident, media and initial status history.
+            with transaction.atomic():
+
+                incident.save()
+
+                for uploaded_file, media_type in validated_media:
+                    IncidentMedia.objects.create(
+                        incident=incident,
+                        file=uploaded_file,
+                        media_type=media_type
+                    )
+
+                IncidentStatusHistory.objects.create(
+                    incident=incident,
+                    status='pending',
+                    message='An emergency report was submitted through the public reporting form.',
+                    updated_by=None
+                )
+
+            messages.success(
+                request,
+                'Your emergency report has been submitted successfully.'
+            )
+
+            return redirect(
+                'public_report_confirmation',
+                reference=incident.public_reference
+            )
+
+    else:
+        form = PublicIncidentForm()
+
+    return render(
+        request,
+        'accounts/public_report_incident.html',
+        {'form': form}
+    )
+
+def public_report_confirmation(request, reference):
+
+    incident = get_object_or_404(
+        Incident,
+        public_reference=reference,
+        reporter__isnull=True
+    )
+
+    return render(
+        request,
+        'accounts/public_report_confirmation.html',
+        {
+            'reference': incident.public_reference,
+        }
+    )
+def public_track_incident(request, reference=None):
+    from uuid import UUID
+
+    incident = None
+    search_reference = ''
+    status_history = []
+
+    if reference:
+        incident = get_object_or_404(
+            Incident,
+            public_reference=reference,
+            reporter__isnull=True
+        )
+
+        status_history = IncidentStatusHistory.objects.filter(
+            incident=incident
+        ).order_by('created_at')
+
+    elif request.method == 'POST':
+        search_reference = request.POST.get('reference', '').strip()
+
+        try:
+            reference_uuid = UUID(search_reference)
+            return redirect(
+                'public_track_incident_detail',
+                reference=reference_uuid
+            )
+        except (ValueError, TypeError):
+            messages.error(
+                request,
+                'Please enter a valid emergency reference number.'
+            )
+
+    return render(
+        request,
+        'accounts/public_track_incident.html',
+        {
+            'incident': incident,
+            'search_reference': search_reference,
+            'status_history': status_history,
+        }
+    )
 
 @login_required
 def citizen_dashboard(request):
@@ -200,9 +455,25 @@ def report_incident(request):
         raise PermissionDenied
 
     if request.method == 'POST':
-        form = IncidentForm(request.POST)
+        form = IncidentForm(request.POST, request.FILES)
 
         if form.is_valid():
+                        # Validate uploaded photos and videos before saving the incident.
+            uploaded_media = request.FILES.getlist('media')
+            validated_media = []
+
+            try:
+                for uploaded_file in uploaded_media:
+                    media_type = validate_incident_media(uploaded_file)
+                    validated_media.append((uploaded_file, media_type))
+
+            except ValueError as error:
+                messages.error(request, str(error))
+                return render(
+                    request,
+                    'accounts/report_incident.html',
+                    {'form': form}
+                )
             incident = form.save(commit=False)
 
             # Automatically assign the logged-in citizen.
@@ -217,6 +488,13 @@ def report_incident(request):
               incident.calculate_priority()
 
               incident.save()
+              # Save incident photos and videos.
+              for uploaded_file, media_type in validated_media:
+                  IncidentMedia.objects.create(
+                      incident=incident,
+                      file=uploaded_file,
+                      media_type=media_type
+                  )
 
               # Create initial status history
               IncidentStatusHistory.objects.create(
@@ -353,6 +631,120 @@ def sync_offline_report(request):
         'message': 'Offline report synchronized successfully.'
     }, status=201)
 
+
+@login_required
+@require_POST
+def upload_offline_incident_media(request, incident_id):
+
+    # Only citizens can upload incident attachments.
+    if request.user.is_staff or request.user.is_superuser:
+        return JsonResponse(
+            {'success': False, 'message': 'Access denied.'},
+            status=403
+        )
+
+    if not hasattr(request.user, 'profile'):
+        return JsonResponse(
+            {'success': False, 'message': 'Citizen profile not found.'},
+            status=403
+        )
+
+    if request.user.profile.role != 'citizen':
+        return JsonResponse(
+            {'success': False, 'message': 'Access denied.'},
+            status=403
+        )
+
+    # The incident must belong to the logged-in citizen.
+    incident = get_object_or_404(
+        Incident,
+        id=incident_id,
+        reporter=request.user
+    )
+
+    # Validate the attachment's unique upload ID.
+    try:
+        upload_id = uuid.UUID(request.POST.get('upload_id', ''))
+    except (ValueError, TypeError, AttributeError):
+        return JsonResponse(
+            {'success': False, 'message': 'Invalid upload ID.'},
+            status=400
+        )
+
+    # Prevent duplicate attachment uploads.
+    existing = IncidentMedia.objects.filter(
+        upload_id=upload_id
+    ).first()
+
+    if existing:
+        if (
+            existing.incident_id != incident.id
+            or existing.incident.reporter_id != request.user.id
+        ):
+            return JsonResponse(
+                {'success': False, 'message': 'Upload ID conflict.'},
+                status=409
+            )
+
+        return JsonResponse({
+            'success': True,
+            'duplicate': True,
+            'message': 'Attachment already uploaded.'
+        })
+
+    uploaded_file = request.FILES.get('media')
+
+    if not uploaded_file:
+        return JsonResponse(
+            {'success': False, 'message': 'No attachment received.'},
+            status=400
+        )
+
+    # Validate file type, signature and size.
+    try:
+        media_type = validate_incident_media(uploaded_file)
+    except ValueError as error:
+        return JsonResponse(
+            {'success': False, 'message': str(error)},
+            status=400
+        )
+
+    try:
+        with transaction.atomic():
+            IncidentMedia.objects.create(
+                incident=incident,
+                upload_id=upload_id,
+                file=uploaded_file,
+                media_type=media_type
+            )
+
+    except IntegrityError:
+        # Another request may have uploaded this attachment simultaneously.
+        existing = IncidentMedia.objects.filter(
+            upload_id=upload_id
+        ).first()
+
+        if (
+            existing
+            and existing.incident_id == incident.id
+            and existing.incident.reporter_id == request.user.id
+        ):
+            return JsonResponse({
+                'success': True,
+                'duplicate': True,
+                'message': 'Attachment already uploaded.'
+            })
+
+        return JsonResponse(
+            {'success': False, 'message': 'Upload ID conflict.'},
+            status=409
+        )
+
+    return JsonResponse({
+        'success': True,
+        'duplicate': False,
+        'message': 'Attachment uploaded successfully.'
+    }, status=201)
 
 @login_required
 def my_reports(request):

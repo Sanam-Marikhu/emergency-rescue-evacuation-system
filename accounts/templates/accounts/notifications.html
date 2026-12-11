@@ -81,21 +81,70 @@
     <div class="rc-content">
 
         <header class="rc-topbar">
-            <div>
-                <p class="rc-breadcrumb">Citizen Portal / Notifications</p>
-                <h1>Notifications</h1>
-            </div>
+    <div>
+        <p class="rc-breadcrumb">Citizen Portal / Notifications</p>
+        <h1>Notifications</h1>
+    </div>
 
-            <div class="rc-user">
-                <div class="rc-avatar">
-                    {{ request.user.username|first|upper }}
-                </div>
-                <div>
-                    <strong>{{ request.user.username }}</strong>
-                    <p>Citizen</p>
-                </div>
+    <div class="rc-topbar-actions">
+
+        <!-- Language Setting -->
+        <form method="post"
+              action="{% url 'change_language' %}"
+              class="rc-setting-form">
+            {% csrf_token %}
+            <select name="language"
+                    aria-label="Select language"
+                    onchange="this.form.submit()">
+                <option value="en"
+                    {% if request.LANGUAGE_CODE == 'en' %}selected{% endif %}>
+                    English
+                </option>
+                <option value="ne"
+                    {% if request.LANGUAGE_CODE == 'ne' %}selected{% endif %}>
+                    नेपाली
+                </option>
+            </select>
+        </form>
+
+        <!-- Theme Setting -->
+        <form method="post"
+              action="{% url 'change_theme' %}"
+              class="rc-setting-form">
+            {% csrf_token %}
+            <select name="theme" aria-label="Select theme">
+                <option value="light"
+                    {% if request.COOKIES.rescueconnect_theme == 'light' %}
+                        selected
+                    {% elif not request.COOKIES.rescueconnect_theme and request.user.profile.theme == 'light' %}
+                        selected
+                    {% endif %}>
+                    ☀️ Light
+                </option>
+                <option value="dark"
+                    {% if request.COOKIES.rescueconnect_theme == 'dark' %}
+                        selected
+                    {% elif not request.COOKIES.rescueconnect_theme and request.user.profile.theme == 'dark' %}
+                        selected
+                    {% endif %}>
+                    🌙 Dark
+                </option>
+            </select>
+        </form>
+
+        <!-- User Profile -->
+        <div class="rc-user">
+            <div class="rc-avatar">
+                {{ request.user.username|first|upper }}
             </div>
-        </header>
+            <div>
+                <strong>{{ request.user.username }}</strong>
+                <p>Citizen</p>
+            </div>
+        </div>
+
+    </div>
+</header>
 
         <!-- Page Heading -->
         <section class="rc-notification-heading">

@@ -138,10 +138,48 @@
     font-size: 13px;
 }
 
+/* Header Settings and Profile */
+
+.mr-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.mr-setting-form {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.mr-setting-form select {
+    min-width: 105px;
+    height: 39px;
+    padding: 0 30px 0 11px;
+    border: 1px solid #dce3ec;
+    border-radius: 8px;
+    outline: none;
+    background-color: white;
+    color: #243247;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.mr-setting-form select:focus {
+    border-color: #3974b9;
+    box-shadow: 0 0 0 3px rgba(57, 116, 185, 0.12);
+}
+
 .mr-user {
     display: flex;
     align-items: center;
     gap: 11px;
+    padding-left: 14px;
+    border-left: 1px solid #e1e7ef;
 }
 
 .mr-avatar {
@@ -460,74 +498,6 @@
     line-height: 1.6;
 }
 
-/* Responsive */
-
-@media (max-width: 850px) {
-    .mr-sidebar {
-        width: 210px;
-    }
-
-    .mr-content {
-        padding: 25px 20px;
-    }
-}
-
-@media (max-width: 650px) {
-    .mr-layout {
-        flex-direction: column;
-    }
-
-    .mr-sidebar {
-        width: 100%;
-        padding: 17px;
-    }
-
-    .mr-brand {
-        margin-bottom: 20px;
-    }
-
-    .mr-menu-label,
-    .mr-account-label {
-        display: none;
-    }
-
-    .mr-menu-link {
-        display: inline-flex;
-        width: auto;
-        margin-right: 4px;
-        padding: 10px;
-    }
-
-    .mr-sidebar form {
-        display: inline-block;
-    }
-
-    .mr-content {
-        padding: 23px 14px;
-    }
-
-    .mr-header {
-        align-items: flex-start;
-    }
-
-    .mr-user {
-        display: none;
-    }
-
-    .mr-summary {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .mr-section {
-        padding: 17px 12px;
-    }
-
-    .mr-pagination {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}
 /* Priority column */
 
 .mr-priority-cell {
@@ -570,4 +540,242 @@
     color: #64748b;
     font-size: 11px;
     font-weight: 500;
+}
+
+/* ==========================================
+   DARK THEME
+========================================== */
+
+body[data-theme="dark"] .mr-layout {
+    background: #101a29;
+    color: #e5edf7;
+}
+
+body[data-theme="dark"] .mr-content {
+    background: #101a29;
+}
+
+body[data-theme="dark"] .mr-header h1,
+body[data-theme="dark"] .mr-user strong,
+body[data-theme="dark"] .mr-incident-name,
+body[data-theme="dark"] .mr-section-heading h2,
+body[data-theme="dark"] .mr-empty-state h3 {
+    color: #e5edf7;
+}
+
+body[data-theme="dark"] .mr-breadcrumb {
+    color: #91a1b5;
+}
+
+body[data-theme="dark"] .mr-subtitle,
+body[data-theme="dark"] .mr-user p,
+body[data-theme="dark"] .mr-page-info {
+    color: #a3b1c3;
+}
+
+body[data-theme="dark"] .mr-user {
+    border-left-color: #34465b;
+}
+
+body[data-theme="dark"] .mr-setting-form select {
+    border-color: #3a4b61;
+    background-color: #223247;
+    color: #e5edf7;
+    color-scheme: dark;
+}
+
+body[data-theme="dark"] .mr-setting-form select:focus {
+    border-color: #6b9bd0;
+    box-shadow: 0 0 0 3px rgba(107, 155, 208, 0.15);
+}
+
+body[data-theme="dark"] .mr-section {
+    border-color: #2c3b4f;
+    background: #182435;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+body[data-theme="dark"] .mr-section-heading p {
+    color: #a3b1c3;
+}
+
+body[data-theme="dark"] .mr-count {
+    background: #263a52;
+    color: #d5e5f8 !important;
+}
+
+body[data-theme="dark"] .mr-table th {
+    border-bottom-color: #34465b;
+    background: #223247;
+    color: #b5c3d5;
+}
+
+body[data-theme="dark"] .mr-table td {
+    border-bottom-color: #2c3b4f;
+    color: #d3deeb;
+}
+
+body[data-theme="dark"] .mr-table tbody tr:hover {
+    background: #223247;
+}
+
+body[data-theme="dark"] .mr-incident-id,
+body[data-theme="dark"] .mr-time {
+    color: #91a1b5;
+}
+
+body[data-theme="dark"] .mr-location,
+body[data-theme="dark"] .mr-date {
+    color: #bdc9d8;
+}
+
+body[data-theme="dark"] .mr-page-button {
+    border-color: #3a4b61;
+    color: #d5e5f8;
+}
+
+body[data-theme="dark"] .mr-page-button:hover {
+    background: #263a52;
+}
+
+body[data-theme="dark"] .mr-empty-icon {
+    color: #71849d;
+}
+
+body[data-theme="dark"] .mr-empty-state p {
+    color: #a3b1c3;
+}
+
+body[data-theme="dark"] .mr-information {
+    border-color: #304d70;
+    background: #1b3049;
+}
+
+body[data-theme="dark"] .mr-information strong {
+    color: #c9e0ff;
+}
+
+body[data-theme="dark"] .mr-information p {
+    color: #b9cce4;
+}
+
+body[data-theme="dark"] .mr-priority-score {
+    color: #a3b1c3;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1000px) {
+    .mr-content {
+        padding: 28px 22px;
+    }
+
+    .mr-header {
+        align-items: flex-start;
+    }
+
+    .mr-header-actions {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 850px) {
+    .mr-sidebar {
+        width: 210px;
+    }
+
+    .mr-content {
+        padding: 25px 20px;
+    }
+
+    .mr-header-actions {
+        gap: 8px;
+    }
+
+    .mr-setting-form select {
+        min-width: 95px;
+    }
+}
+
+@media (max-width: 650px) {
+    .mr-layout {
+        flex-direction: column;
+    }
+
+    .mr-sidebar {
+        width: 100%;
+        padding: 17px;
+    }
+
+    .mr-brand {
+        margin-bottom: 20px;
+    }
+
+    .mr-menu-label,
+    .mr-account-label {
+        display: none;
+    }
+
+    .mr-menu-link {
+        display: inline-flex;
+        width: auto;
+        margin-right: 4px;
+        padding: 10px;
+    }
+
+    .mr-sidebar form {
+        display: inline-block;
+    }
+
+    .mr-content {
+        padding: 23px 14px;
+    }
+
+    .mr-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .mr-header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .mr-user {
+        display: flex;
+        margin-left: auto;
+    }
+
+    .mr-summary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .mr-section {
+        padding: 17px 12px;
+    }
+
+    .mr-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 380px) {
+    .mr-header-actions {
+        flex-wrap: wrap;
+    }
+
+    .mr-user {
+        margin-left: 0;
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .mr-setting-form select {
+        min-width: 100px;
+    }
 }

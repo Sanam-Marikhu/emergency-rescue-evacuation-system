@@ -38,11 +38,73 @@
     <!-- Main Content -->
     <main class="id-content">
 
-        <div class="id-topbar">
-            <a href="{% url 'my_reports' %}" class="id-back">
-                ← Back to My Reports
-            </a>
-        </div>
+<div class="id-topbar">
+
+    <a href="{% url 'my_reports' %}" class="id-back">
+        ← Back to My Reports
+    </a>
+
+    <!-- Dashboard Settings -->
+    <div class="id-header-actions">
+
+        <!-- Language Setting -->
+        <form method="post"
+              action="{% url 'change_language' %}"
+              class="id-setting-form">
+
+            {% csrf_token %}
+
+            <select name="language"
+                    aria-label="Select language"
+                    onchange="this.form.submit()">
+
+                <option value="en"
+                    {% if request.LANGUAGE_CODE == 'en' %}selected{% endif %}>
+                    English
+                </option>
+
+                <option value="ne"
+                    {% if request.LANGUAGE_CODE == 'ne' %}selected{% endif %}>
+                    नेपाली
+                </option>
+
+            </select>
+        </form>
+
+        <!-- Theme Setting -->
+        <form method="post"
+              action="{% url 'change_theme' %}"
+              class="id-setting-form">
+
+            {% csrf_token %}
+
+            <select name="theme" aria-label="Select theme">
+
+                <option value="light"
+                    {% if request.COOKIES.rescueconnect_theme == 'light' %}
+                        selected
+                    {% elif not request.COOKIES.rescueconnect_theme and request.user.profile.theme == 'light' %}
+                        selected
+                    {% endif %}>
+                    ☀️ Light
+                </option>
+
+                <option value="dark"
+                    {% if request.COOKIES.rescueconnect_theme == 'dark' %}
+                        selected
+                    {% elif not request.COOKIES.rescueconnect_theme and request.user.profile.theme == 'dark' %}
+                        selected
+                    {% endif %}>
+                    🌙 Dark
+                </option>
+
+            </select>
+        </form>
+
+    </div>
+
+</div>
+
 
         <div class="id-heading">
             <div>
@@ -105,6 +167,53 @@
                 <p>{{ incident.description|default:"No description provided." }}</p>
             </div>
         </section>
+
+
+        <!-- Incident Photos and Videos -->
+        {% if incident.media.all %}
+        <section class="id-card id-media-card">
+
+            <h2>Incident Photos and Videos</h2>
+
+            <p class="id-media-intro">
+                Photos and videos submitted with this emergency report.
+            </p>
+
+            <div class="id-media-grid">
+
+                {% for attachment in incident.media.all %}
+
+                    <div class="id-media-item">
+
+                        {% if attachment.media_type == 'photo' %}
+                            <a href="{{ attachment.file.url }}" target="_blank" rel="noopener">
+                                <img
+                                    src="{{ attachment.file.url }}"
+                                    alt="Incident photo"
+                                    loading="lazy"
+                                >
+                            </a>
+
+                            <span>Photo</span>
+
+                        {% elif attachment.media_type == 'video' %}
+                            <video controls preload="metadata">
+                                <source src="{{ attachment.file.url }}">
+                                Your browser does not support video playback.
+                            </video>
+
+                            <span>Video</span>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+        {% endif %}
+
 
         <!-- Incident Status Timeline -->
         <section class="id-card id-timeline-card">

@@ -62,24 +62,83 @@
 
         <!-- Header -->
         <header class="mr-header">
+
             <div>
                 <p class="mr-breadcrumb">Citizen Portal / Report Emergency</p>
+
                 <h1>Report an Emergency</h1>
+
                 <p class="mr-subtitle">
                     Submit an emergency report so rescue teams can
                     understand the situation and coordinate assistance.
                 </p>
             </div>
 
-            <div class="mr-user">
-                <div class="mr-avatar">
-                    {{ request.user.username|first|upper }}
+            <!-- Dashboard Settings and User Profile -->
+            <div class="mr-header-actions">
+
+                <!-- Language Setting -->
+                <form method="post"
+                      action="{% url 'change_language' %}"
+                      class="mr-setting-form">
+
+                    {% csrf_token %}
+
+                    <select name="language"
+                            aria-label="Select language"
+                            onchange="this.form.submit()">
+
+                        <option value="en"
+                            {% if request.LANGUAGE_CODE == 'en' %}selected{% endif %}>
+                            English
+                        </option>
+
+                        <option value="ne"
+                            {% if request.LANGUAGE_CODE == 'ne' %}selected{% endif %}>
+                            नेपाली
+                        </option>
+
+                    </select>
+                </form>
+
+                <!-- Theme Setting -->
+                <form method="post"
+                      action="{% url 'change_theme' %}"
+                      class="mr-setting-form">
+
+                    {% csrf_token %}
+
+                    <select name="theme" aria-label="Select theme">
+
+                        <option value="light"
+                            {% if request.user.profile.theme == 'light' %}selected{% endif %}>
+                            ☀️ Light
+                        </option>
+
+                        <option value="dark"
+                            {% if request.user.profile.theme == 'dark' %}selected{% endif %}>
+                            🌙 Dark
+                        </option>
+
+                    </select>
+                </form>
+
+                <!-- User Profile -->
+                <div class="mr-user">
+
+                    <div class="mr-avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <div>
+                        <strong>{{ request.user.username }}</strong>
+                        <p>Citizen</p>
+                    </div>
+
                 </div>
-                <div>
-                    <strong>{{ request.user.username }}</strong>
-                    <p>Citizen</p>
-                </div>
+
             </div>
+
         </header>
 
         <!-- Emergency Notice -->
@@ -105,18 +164,60 @@
             </div>
         </section>
 
+        <!-- Offline Pending Reports -->
+        <section class="ir-pending-section" id="offline-reports-panel" hidden>
+
+            <div class="ir-pending-header">
+                <div>
+                    <h2>Saved Offline Reports</h2>
+                    <p>
+                        These reports are saved on this device and are
+                        waiting to synchronize with RescueConnect.
+                    </p>
+                </div>
+
+                <span class="ir-pending-count" id="offline-report-count">
+                    0 Pending
+                </span>
+            </div>
+
+            <div id="offline-reports-list" class="ir-pending-list">
+                <!-- Pending reports will appear here through JavaScript. -->
+            </div>
+
+            <div class="ir-pending-footer">
+                <span id="offline-sync-summary" role="status" aria-live="polite">
+                    Checking saved reports...
+                </span>
+
+                <button type="button" id="retry-offline-sync" class="ir-retry-button" hidden>
+                    Retry Synchronization
+                </button>
+            </div>
+
+        </section>
+
         <!-- Incident Form -->
-        <form method="POST" class="ir-form" id="incident-report-form">
+        <form method="POST"
+              enctype="multipart/form-data"
+              class="ir-form"
+              id="incident-report-form">
+
             {% csrf_token %}
-            <div id="offline-status" class="ir-offline-status" role="status" aria-live="polite" hidden></div>
+
+            <div id="offline-status"
+                 class="ir-offline-status"
+                 role="status"
+                 aria-live="polite"
+                 hidden></div>
 
             {% if form.non_field_errors %}
-                <div class="ir-form-errors">
-                    {{ form.non_field_errors }}
-                </div>
+            <div class="ir-form-errors">
+                {{ form.non_field_errors }}
+            </div>
             {% endif %}
 
-            <!-- Emergency Information -->
+            <!-- Part 1: Emergency Information -->
             <section class="ir-form-section">
 
                 <div class="ir-section-heading">
@@ -160,7 +261,7 @@
 
             </section>
 
-            <!-- Location -->
+            <!-- Part 2: Incident Location -->
             <section class="ir-form-section">
 
                 <div class="ir-section-heading">
@@ -206,14 +307,17 @@
 
             </section>
 
-            <!-- People Information -->
+            <!-- Part 3: People and Rescue Information -->
             <section class="ir-form-section">
 
                 <div class="ir-section-heading">
                     <span class="ir-section-number">03</span>
                     <div>
                         <h3>People and Rescue Information</h3>
-                        <p>Provide an estimate of the people affected by this incident.</p>
+                        <p>
+                            Provide the estimated number of affected, injured,
+                            and trapped people.
+                        </p>
                     </div>
                 </div>
 
@@ -221,7 +325,7 @@
 
                     <div class="ir-field">
                         <label for="{{ form.people_affected.id_for_label }}">
-                            People Affected
+                            Total People Affected
                         </label>
                         {{ form.people_affected }}
                         {{ form.people_affected.errors }}
@@ -252,10 +356,130 @@
 
             </section>
 
-            <!-- Actions -->
+            <!-- Part 4: Photo and Video Evidence -->
+            <section class="ir-form-section">
+
+                <div class="ir-section-heading">
+                    <span class="ir-section-number">04</span>
+                    <div>
+                        <h3>Photo and Video Evidence</h3>
+                        <p>Capture or upload evidence of the emergency.</p>
+                    </div>
+                </div>
+
+                <div class="ir-media-upload">
+
+                    <p class="ir-media-description">
+                        Attach photos or videos to help rescue teams understand
+                        the emergency. You can also save attachments while offline.
+                    </p>
+
+                    <!-- Photo Upload -->
+                    <div class="ir-field">
+                        <label>Emergency Photos</label>
+
+                        <div class="ir-media-actions">
+
+                            <label for="photo-camera" class="ir-media-button">
+                                Take Photo
+                            </label>
+
+                            <input type="file"
+                                   id="photo-camera"
+                                   name="media"
+                                   class="ir-media-hidden-input"
+                                   accept="image/*"
+                                   capture="environment">
+
+                            <label for="photo-gallery" class="ir-media-button">
+                                Choose Photos
+                            </label>
+
+                            <input type="file"
+                                   id="photo-gallery"
+                                   name="media"
+                                   class="ir-media-hidden-input"
+                                   accept="image/*"
+                                   multiple>
+
+                        </div>
+                    </div>
+
+                    <!-- Video Upload -->
+                    <div class="ir-field">
+                        <label>Emergency Videos</label>
+
+                        <div class="ir-media-actions">
+
+                            <button type="button"
+                                    id="start-video-recording"
+                                    class="ir-media-button">
+                                Record Video
+                            </button>
+
+                            <button type="button"
+                                    id="stop-video-recording"
+                                    class="ir-media-button"
+                                    disabled>
+                                Stop Recording
+                            </button>
+
+                            <label for="video-gallery" class="ir-media-button">
+                                Choose Videos
+                            </label>
+
+                            <input type="file"
+                                   id="video-gallery"
+                                   name="media"
+                                   class="ir-media-hidden-input"
+                                   accept="video/*"
+                                   multiple>
+
+                            <input type="file"
+                                   id="recorded-video"
+                                   name="media"
+                                   class="ir-media-hidden-input"
+                                   accept="video/*">
+
+                        </div>
+
+                        <video id="recording-preview"
+                               playsinline
+                               muted
+                               hidden
+                               style="width:100%; max-width:400px; margin-top:15px; border-radius:8px;">
+                        </video>
+
+                        <p id="recording-status"
+                           class="ir-recording-status"
+                           hidden></p>
+
+                        <small class="ir-media-message">
+                            Maximum video duration: 60 seconds.
+                        </small>
+                    </div>
+
+                    <!-- Attachment Previews -->
+                    <div id="media-preview"
+                         class="ir-media-preview"
+                         aria-live="polite"></div>
+
+                    <p id="media-upload-message"
+                       class="ir-media-message"
+                       role="status"
+                       aria-live="polite">
+                        Maximum size: 5 MB per photo and 25 MB per video.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- Form Actions: Always After Part 4 -->
             <div class="ir-form-actions">
 
-                <a href="{% url 'citizen_dashboard' %}" class="ir-cancel-button">
+                <a href="{% url 'citizen_dashboard' %}"
+                   class="ir-cancel-button">
                     Cancel
                 </a>
 
@@ -275,5 +499,8 @@
     </main>
 
 </div>
+
+<script src="{% static 'accounts/js/incident-media.js' %}" defer></script>
 <script src="{% static 'accounts/js/offline-reports.js' %}" defer></script>
+
 {% endblock %}

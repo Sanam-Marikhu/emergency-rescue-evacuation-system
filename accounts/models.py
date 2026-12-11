@@ -91,10 +91,29 @@ class Incident(models.Model):
     )
 
     reporter = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name='reported_incidents'
+    User,
+    on_delete=models.SET_NULL,
+    null=True,
+    blank=True,
+    related_name='reported_incidents'
     )
+
+    reporter_name = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    reporter_phone = models.CharField(
+        max_length=20,
+        blank=True
+    )
+
+    public_reference = models.UUIDField(
+    null=True,
+    blank=True,
+    unique=True,
+    editable=False
+)
     submission_id = models.UUIDField(
     default=None,
     null=True,
@@ -119,14 +138,14 @@ class Incident(models.Model):
     help_text="Estimated number of people affected by this incident."
     )
 
-    people_trapped = models.BooleanField(
-    default=False,
-    help_text="Are any people trapped and requiring rescue?"
+    people_trapped = models.PositiveIntegerField(
+    default=0,
+    help_text="Estimated number of people trapped and requiring rescue."
     )
 
-    people_injured = models.BooleanField(
-    default=False,
-    help_text="Are any people injured?"
+    people_injured = models.PositiveIntegerField(
+    default=0,
+    help_text="Estimated number of injured people."
     )
 
     location = models.CharField(max_length=255)
@@ -157,51 +176,56 @@ class Incident(models.Model):
 
     def calculate_priority(self):
 
-        # 1. Severity score
-        severity_scores = {
-            'low': 10,
-            'medium': 25,
-            'high': 50,
-            'critical': 70,
-        }
+     # 1. Severity score
+     severity_scores = {
+        'low': 10,
+        'medium': 25,
+        'high': 45,
+        'critical': 60,
+     }
 
-        score = severity_scores.get(self.severity, 10)
+     score = severity_scores.get(self.severity, 10)
 
-        # 2. Number of people affected
-        if self.people_affected <= 5:
-            score += 5
-        elif self.people_affected <= 20:
-            score += 10
-        else:
-            score += 15
+     # 2. Number of people affected
+     if self.people_affected <= 5:
+        score += 5
+     elif self.people_affected <= 20:
+        score += 10
+     elif self.people_affected <= 50:
+        score += 15
+     else:
+        score += 20
 
-        # 3. Injured people
-        if self.people_injured:
-            score += 10
+     # 3. Number of injured people
+     score += min(self.people_injured * 5, 25)
 
-        # 4. Trapped people
-        if self.people_trapped:
-            score += 15
+     # 4. Number of trapped people
+     score += min(self.people_trapped * 10, 40)
 
-        # 5. Determine priority level
-        if score >= 70:
-            priority = 'critical'
-        elif score >= 50:
-            priority = 'high'
-        elif score >= 25:
-            priority = 'medium'
-        else:
-            priority = 'low'
+     # 5. Determine priority level
+     if score >= 75:
+        priority = 'critical'
+     elif score >= 50:
+        priority = 'high'
+     elif score >= 25:
+        priority = 'medium'
+     else:
+        priority = 'low'
 
-        self.priority_score = score
-        self.priority_level = priority
+     self.priority_score = score
+     self.priority_level = priority
 
-        return score
+     return score
 
 
     def __str__(self):
-        return f"{self.get_incident_type_display()} - {self.reporter.username}"
+     reporter_name = (
+        self.reporter.username
+        if self.reporter
+        else self.reporter_name or "Anonymous"
+    )
 
+     return f"{self.get_incident_type_display()} - {reporter_name}"
 class IncidentStatusHistory(models.Model):
 
     incident = models.ForeignKey(
@@ -236,3 +260,34 @@ class IncidentStatusHistory(models.Model):
 
     def __str__(self):
         return f"Incident #{self.incident.id} - {self.get_status_display()}"
+class IncidentMedia(models.Model):
+    MEDIA_TYPES = [
+        ('photo', 'Photo'),
+        ('video', 'Video'),
+    ]
+
+    incident = models.ForeignKey(
+        Incident,
+        on_delete=models.CASCADE,
+        related_name='media'
+    )
+
+    upload_id = models.UUIDField(
+    default=uuid.uuid4,
+    unique=True,
+    editable=False
+    )
+
+    file = models.FileField(
+        upload_to='incident_media/%Y/%m/'
+    )
+
+    media_type = models.CharField(
+        max_length=10,
+        choices=MEDIA_TYPES
+    )
+
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Incident #{self.incident.id} - {self.get_media_type_display()}"

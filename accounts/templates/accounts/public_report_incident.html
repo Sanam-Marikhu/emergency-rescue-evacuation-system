@@ -1,0 +1,429 @@
+
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Report Emergency | RescueConnect{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/incident_report.css' %}">
+<link rel="stylesheet" href="{% static 'accounts/css/public_report.css' %}">
+{% endblock %}
+
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+
+{% block content %}
+
+<div class="public-report-page">
+
+    <!-- PUBLIC HEADER -->
+    <header class="public-report-header">
+        <a href="{% url 'home' %}" class="public-report-brand">
+            RescueConnect
+        </a>
+
+        <a href="{% url 'home' %}" class="public-report-back">
+            ← Back to Home
+        </a>
+    </header>
+
+    <main class="public-report-container">
+
+        <!-- EMERGENCY NOTICE -->
+        <div class="ir-emergency-notice">
+            <div class="ir-notice-icon">!</div>
+
+            <div>
+                <strong>Emergency Reporting Notice</strong>
+                <p>
+                    If you are in immediate danger, contact the relevant
+                    emergency services directly. Use this form to report
+                    an emergency so rescue teams can be informed.
+                </p>
+            </div>
+        </div>
+
+        <!-- PAGE HEADING -->
+        <div class="public-report-heading">
+            <h1>Report an Emergency</h1>
+            <p>
+                Submit an emergency report without creating an account.
+                Please provide accurate information to help rescue teams
+                respond effectively.
+            </p>
+        </div>
+
+        <!-- FORM -->
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+            class="ir-form public-ir-form"
+            id="public-incident-report-form"
+        >
+            {% csrf_token %}
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="ir-form-errors">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="ir-form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- SECTION 1: REPORTER INFORMATION -->
+            <section class="ir-form-section">
+
+                <div class="ir-section-heading">
+                    <div class="ir-section-number">01</div>
+
+                    <div>
+                        <h3>Your Contact Information</h3>
+                        <p>Provide your details so you can be contacted if necessary.</p>
+                    </div>
+                </div>
+
+                <div class="public-reporter-note">
+                    Your contact information helps emergency responders
+                    verify the report and obtain additional details.
+                </div>
+
+                <div class="ir-field-grid">
+
+                    <div class="ir-field">
+                        <label for="{{ form.reporter_name.id_for_label }}">
+                            Full Name <span>*</span>
+                        </label>
+
+                        {{ form.reporter_name }}
+                        {{ form.reporter_name.errors }}
+                    </div>
+
+                    <div class="ir-field">
+                        <label for="{{ form.reporter_phone.id_for_label }}">
+                            Contact Number <span>*</span>
+                        </label>
+
+                        {{ form.reporter_phone }}
+                        {{ form.reporter_phone.errors }}
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SECTION 2: INCIDENT DETAILS -->
+            <section class="ir-form-section">
+
+                <div class="ir-section-heading">
+                    <div class="ir-section-number">02</div>
+
+                    <div>
+                        <h3>Emergency Details</h3>
+                        <p>Describe the type and seriousness of the emergency.</p>
+                    </div>
+                </div>
+
+                <div class="ir-field-grid">
+
+                    <div class="ir-field">
+                        <label for="{{ form.incident_type.id_for_label }}">
+                            Emergency Type <span>*</span>
+                        </label>
+
+                        {{ form.incident_type }}
+                        {{ form.incident_type.errors }}
+                    </div>
+
+                    <div class="ir-field">
+                        <label for="{{ form.severity.id_for_label }}">
+                            Severity <span>*</span>
+                        </label>
+
+                        {{ form.severity }}
+                        {{ form.severity.errors }}
+                    </div>
+
+                </div>
+
+                <div class="ir-field">
+                    <label for="{{ form.description.id_for_label }}">
+                        Emergency Description <span>*</span>
+                    </label>
+
+                    {{ form.description }}
+                    {{ form.description.errors }}
+
+                    <small>
+                        Explain what happened, the current situation,
+                        and any immediate danger.
+                    </small>
+                </div>
+
+            </section>
+
+            <!-- SECTION 3: LOCATION -->
+            <section class="ir-form-section">
+
+                <div class="ir-section-heading">
+                    <div class="ir-section-number">03</div>
+
+                    <div>
+                        <h3>Emergency Location</h3>
+                        <p>Provide the location where the emergency occurred.</p>
+                    </div>
+                </div>
+
+                <div class="ir-field">
+                    <label for="{{ form.location.id_for_label }}">
+                        Location or Nearby Landmark <span>*</span>
+                    </label>
+
+                    {{ form.location }}
+                    {{ form.location.errors }}
+
+                    <small>
+                        Example: Near Narayani Bridge, Bharatpur.
+                    </small>
+                </div>
+
+                <div class="ir-field-grid">
+
+                    <div class="ir-field">
+                        <label for="{{ form.latitude.id_for_label }}">
+                            Latitude
+                        </label>
+
+                        {{ form.latitude }}
+                        {{ form.latitude.errors }}
+                    </div>
+
+                    <div class="ir-field">
+                        <label for="{{ form.longitude.id_for_label }}">
+                            Longitude
+                        </label>
+
+                        {{ form.longitude }}
+                        {{ form.longitude.errors }}
+                    </div>
+
+                </div>
+
+                <div class="ir-gps-note">
+                    GPS coordinates are optional. Providing them can help
+                    rescue teams identify the emergency location more accurately.
+                </div>
+
+            </section>
+
+            <!-- SECTION 4: PEOPLE AFFECTED -->
+            <section class="ir-form-section">
+
+                <div class="ir-section-heading">
+                    <div class="ir-section-number">04</div>
+
+                    <div>
+                        <h3>People Affected</h3>
+                        <p>Provide an estimate of the people involved in the emergency.</p>
+                    </div>
+                </div>
+
+                <div class="ir-field-grid ir-people-grid">
+
+                    <div class="ir-field">
+                        <label for="{{ form.people_affected.id_for_label }}">
+                            Total Affected <span>*</span>
+                        </label>
+
+                        {{ form.people_affected }}
+                        {{ form.people_affected.errors }}
+                    </div>
+
+                    <div class="ir-field">
+                        <label for="{{ form.people_trapped.id_for_label }}">
+                            People Trapped
+                        </label>
+
+                        {{ form.people_trapped }}
+                        {{ form.people_trapped.errors }}
+                    </div>
+
+                    <div class="ir-field">
+                        <label for="{{ form.people_injured.id_for_label }}">
+                            People Injured
+                        </label>
+
+                        {{ form.people_injured }}
+                        {{ form.people_injured.errors }}
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- SECTION 5: MEDIA ATTACHMENTS -->
+            <section class="ir-form-section">
+
+                <div class="ir-section-heading">
+                    <div class="ir-section-number">05</div>
+
+                    <div>
+                        <h3>Photos and Videos</h3>
+                        <p>Attach media that may help responders understand the situation.</p>
+                    </div>
+                </div>
+
+                <div class="ir-media-upload">
+
+                    <p class="ir-media-description">
+                        You can upload photos or videos from your device
+                        or capture them directly using your camera.
+                    </p>
+
+                    <div class="ir-media-actions">
+
+                        <button
+                            type="button"
+                            class="ir-media-button"
+                            onclick="document.getElementById('photo-camera').click()"
+                        >
+                            Take Photo
+                        </button>
+
+                        <button
+                            type="button"
+                            class="ir-media-button"
+                            onclick="document.getElementById('photo-gallery').click()"
+                        >
+                            Choose Photos
+                        </button>
+
+                        <button
+                            type="button"
+                            class="ir-media-button"
+                            id="start-video-recording"
+                        >
+                            Record Video
+                        </button>
+
+                        <button
+                            type="button"
+                            class="ir-media-button"
+                            id="stop-video-recording"
+                            style="display: none;"
+                        >
+                            Stop Recording
+                        </button>
+
+                        <button
+                            type="button"
+                            class="ir-media-button"
+                            onclick="document.getElementById('video-gallery').click()"
+                        >
+                            Choose Video
+                        </button>
+
+                    </div>
+
+                    <input
+                        type="file"
+                        id="photo-camera"
+                        name="media"
+                        accept="image/*"
+                        capture="environment"
+                        class="ir-media-hidden-input"
+                    >
+
+                    <input
+                        type="file"
+                        id="photo-gallery"
+                        name="media"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        class="ir-media-hidden-input"
+                    >
+
+                    <input
+                        type="file"
+                        id="video-gallery"
+                        name="media"
+                        accept="video/mp4,video/quicktime,video/webm"
+                        class="ir-media-hidden-input"
+                    >
+
+                    <input
+                        type="file"
+                        id="recorded-video"
+                        name="media"
+                        accept="video/*"
+                        class="ir-media-hidden-input"
+                    >
+
+                    <video
+                        id="recording-preview"
+                        autoplay
+                        muted
+                        playsinline
+                        hidden
+                        style="width: 100%; max-width: 400px; border-radius: 10px;"
+                    ></video>
+
+                    <p
+                        id="recording-status"
+                        class="ir-recording-status"
+                    ></p>
+
+                    <div
+                        id="media-preview"
+                        class="ir-media-preview"
+                    ></div>
+
+                    <div
+                        id="media-upload-message"
+                        class="ir-media-message"
+                    ></div>
+
+                    <small class="ir-help-text">
+                        Maximum photo size: 5 MB.
+                        Maximum video size: 25 MB.
+                        Supported formats: JPG, PNG, WEBP, MP4, MOV and WEBM.
+                    </small>
+
+                </div>
+
+            </section>
+
+            <!-- FORM ACTIONS -->
+            <div class="ir-form-actions">
+
+                <a href="{% url 'home' %}" class="ir-cancel-button">
+                    Cancel
+                </a>
+
+                <button type="submit" class="ir-submit-button">
+                    Submit Emergency Report
+                </button>
+
+            </div>
+
+        </form>
+
+        <!-- PRIVACY NOTE -->
+        <p class="public-report-privacy">
+            Your report will be shared with authorized emergency management
+            personnel for response and coordination purposes.
+        </p>
+
+    </main>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'accounts/js/incident-media.js' %}" defer></script>
+{% endblock %}

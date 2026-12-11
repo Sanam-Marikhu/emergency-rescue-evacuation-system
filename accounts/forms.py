@@ -71,4 +71,63 @@ class IncidentForm(forms.ModelForm):
                 'step': 'any',
                 'placeholder': 'Optional GPS longitude',
             }),
+            'people_affected': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '1',
+                'step': '1',
+                'placeholder': 'Number of people affected',
+            }),
+
+            'people_trapped': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '0',
+                'step': '1',
+                'placeholder': 'Number of people trapped',
+            }),
+
+            'people_injured': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '0',
+                'step': '1',
+                'placeholder': 'Number of people injured',
+            }),
+        }
+class PublicIncidentForm(forms.ModelForm):
+
+    reporter_name = forms.CharField(
+        max_length=100,
+        required=True,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Enter your full name',
+        })
+    )
+
+    reporter_phone = forms.CharField(
+        max_length=20,
+        required=True,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Enter your contact number',
+            'type': 'tel',
+        })
+    )
+
+    class Meta(IncidentForm.Meta):
+        fields = [
+            'reporter_name',
+            'reporter_phone',
+            'incident_type',
+            'severity',
+            'description',
+            'location',
+            'latitude',
+            'longitude',
+            'people_affected',
+            'people_trapped',
+            'people_injured',
+        ]
+
+        widgets = {
+            **IncidentForm.Meta.widgets,
         }

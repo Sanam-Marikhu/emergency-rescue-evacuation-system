@@ -3,6 +3,40 @@
    RescueConnect Notifications
 ============================== */
 
+/* TOPBAR SETTINGS */
+
+.rc-topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.rc-setting-form {
+    margin: 0;
+}
+
+.rc-setting-form select {
+    min-height: 38px;
+    padding: 8px 30px 8px 11px;
+    border: 1px solid #dce3ec;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+}
+
+.rc-setting-form select:focus {
+    border-color: #24558b;
+    box-shadow: 0 0 0 3px rgba(36, 85, 139, 0.1);
+}
+
+/* NOTIFICATION HEADING */
+
 .rc-notification-heading {
     display: flex;
     align-items: center;
@@ -49,7 +83,7 @@
     font-weight: 800;
 }
 
-/* Notification Section */
+/* NOTIFICATION SECTION */
 
 .rc-notification-section {
     background: #fff;
@@ -84,7 +118,7 @@
     font-weight: 600;
 }
 
-/* Notification Cards */
+/* NOTIFICATION CARDS */
 
 .rc-notification-list {
     display: flex;
@@ -210,7 +244,7 @@
     padding-top: 8px;
 }
 
-/* Empty State */
+/* EMPTY STATE */
 
 .rc-notification-empty {
     text-align: center;
@@ -251,7 +285,7 @@
     text-decoration: none;
 }
 
-/* Sidebar Notification Count */
+/* SIDEBAR NOTIFICATION COUNT */
 
 .rc-menu-notification-count {
     margin-left: auto;
@@ -268,7 +302,90 @@
     font-weight: 700;
 }
 
-/* Responsive */
+/* DARK THEME */
+
+[data-theme="dark"] .rc-dashboard {
+    background: #111827;
+    color: #e5e7eb;
+}
+
+[data-theme="dark"] .rc-content {
+    background: #111827;
+}
+
+[data-theme="dark"] .rc-notification-heading h2,
+[data-theme="dark"] .rc-notification-section-header h3,
+[data-theme="dark"] .rc-notification-title-row h4,
+[data-theme="dark"] .rc-notification-empty h3 {
+    color: #f1f5f9;
+}
+
+[data-theme="dark"] .rc-notification-heading p,
+[data-theme="dark"] .rc-notification-section-header p,
+[data-theme="dark"] .rc-notification-message,
+[data-theme="dark"] .rc-notification-empty p {
+    color: #a1a1aa;
+}
+
+[data-theme="dark"] .rc-notification-summary,
+[data-theme="dark"] .rc-notification-section {
+    background: #1f2937;
+    border-color: #374151;
+    color: #cbd5e1;
+}
+
+[data-theme="dark"] .rc-total-count,
+[data-theme="dark"] .rc-notification-meta,
+[data-theme="dark"] .rc-notification-arrow {
+    color: #9ca3af;
+}
+
+[data-theme="dark"] .rc-notification-card {
+    background: #1f2937;
+    border-color: #374151;
+}
+
+[data-theme="dark"] .rc-notification-card:hover {
+    border-color: #64748b;
+}
+
+[data-theme="dark"] .rc-notification-card.rc-unread {
+    background: #253449;
+    border-left-color: #e63946;
+}
+
+[data-theme="dark"] .rc-notification-symbol {
+    background: #334155;
+    color: #93c5fd;
+}
+
+[data-theme="dark"] .rc-empty-symbol {
+    background: #374151;
+    color: #cbd5e1;
+}
+
+[data-theme="dark"] .rc-notification-empty a {
+    color: #93c5fd;
+}
+
+[data-theme="dark"] .rc-setting-form select {
+    background: #1f2937;
+    border-color: #4b5563;
+    color: #e5e7eb;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+    .rc-topbar-actions {
+        gap: 9px;
+    }
+
+    .rc-setting-form select {
+        font-size: 11px;
+        padding: 7px 25px 7px 8px;
+    }
+}
 
 @media (max-width: 768px) {
     .rc-notification-heading {
@@ -296,5 +413,33 @@
 
     .rc-notification-meta {
         gap: 8px;
+    }
+
+    .rc-topbar-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .rc-topbar-actions {
+        gap: 8px;
+    }
+
+    .rc-setting-form select {
+        max-width: 125px;
+    }
+
+    .rc-notification-section-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .rc-notification-summary {
+        padding: 11px 15px;
+    }
+
+    .rc-notification-empty {
+        padding: 45px 12px;
     }
 }

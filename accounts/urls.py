@@ -8,6 +8,13 @@ urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
     path(
+    'change-language/',
+    views.change_language,
+    name='change_language'
+    ),
+
+    path('change-theme/', views.change_theme, name='change_theme'),
+    path(
         'citizen/dashboard/',
         views.citizen_dashboard,
         name='citizen_dashboard'
@@ -28,7 +35,11 @@ urlpatterns = [
         views.sync_offline_report,
         name='sync_offline_report'
     ),
-
+    path(
+    'citizen/incidents/<int:incident_id>/upload-media/',
+    views.upload_offline_incident_media,
+    name='upload_offline_incident_media'
+    ),
     path(
     'citizen/my-reports/',
     views.my_reports,
@@ -43,5 +54,27 @@ urlpatterns = [
     'citizen/notifications/',
     views.notifications,
     name='notifications'
+    ),
+    path(
+    'report-emergency/',
+    views.public_report_incident,
+    name='public_report_incident'
+    ),
+
+    path(
+        'report-emergency/submitted/<uuid:reference>/',
+        views.public_report_confirmation,
+        name='public_report_confirmation'
+    ),
+
+    path(
+        'track-emergency/',
+        views.public_track_incident,
+        name='public_track_incident'
+    ),
+    path(
+        'track-emergency/<uuid:reference>/',
+        views.public_track_incident,
+        name='public_track_incident_detail'
     ),
 ]

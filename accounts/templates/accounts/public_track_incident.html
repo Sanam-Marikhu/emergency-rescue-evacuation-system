@@ -1,0 +1,327 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Track Emergency Report | RescueConnect{% endblock %}
+
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .track-page {
+        min-height: 100vh;
+        padding: 55px 16px;
+        background: #f1f5f9;
+    }
+
+    .track-container {
+        max-width: 750px;
+        margin: 0 auto;
+    }
+
+    .track-heading {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .track-heading h1 {
+        color: #142b4a;
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    .track-heading p {
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .track-card {
+        background: #ffffff;
+        padding: 30px;
+        border-radius: 14px;
+        box-shadow: 0 6px 24px rgba(20, 43, 74, 0.08);
+        margin-bottom: 24px;
+    }
+
+    .track-card h2 {
+        color: #142b4a;
+        font-size: 20px;
+        margin-bottom: 18px;
+    }
+
+    .track-input {
+        width: 100%;
+        padding: 13px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+        margin-bottom: 15px;
+        box-sizing: border-box;
+    }
+
+    .track-input:focus {
+        outline: none;
+        border-color: #203e64;
+        box-shadow: 0 0 0 3px rgba(32, 62, 100, 0.12);
+    }
+
+    .track-button {
+        width: 100%;
+        padding: 13px;
+        border: none;
+        border-radius: 8px;
+        background: #142b4a;
+        color: white;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .track-button:hover {
+        background: #203e64;
+    }
+
+    .track-result {
+        border-top: 4px solid #0f766e;
+    }
+
+    .track-status {
+        display: inline-block;
+        padding: 7px 14px;
+        border-radius: 20px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: capitalize;
+        margin-bottom: 20px;
+    }
+
+    .track-detail {
+        padding: 13px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .track-detail:last-child {
+        border-bottom: none;
+    }
+
+    .track-detail strong {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .track-detail span {
+        color: #142b4a;
+        overflow-wrap: anywhere;
+    }
+
+    .track-description {
+        white-space: pre-wrap;
+    }
+
+    .track-back {
+        display: inline-block;
+        margin-top: 20px;
+        color: #142b4a;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .track-back:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+        .track-page {
+            padding: 35px 14px;
+        }
+
+        .track-card {
+            padding: 22px 18px;
+        }
+
+        .track-heading h1 {
+            font-size: 25px;
+        }
+    }
+    .track-timeline {
+    margin-top: 24px;
+}
+
+.timeline {
+    position: relative;
+    margin-top: 25px;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 12px;
+    width: 2px;
+    background: #cbd5e1;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 28px;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -29px;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #0f766e;
+    border: 3px solid #ccfbf1;
+}
+
+.timeline-content h3 {
+    color: #142b4a;
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+
+.timeline-content p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 7px;
+}
+
+.timeline-content small {
+    color: #94a3b8;
+    font-size: 12px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="track-page">
+    <div class="track-container">
+
+        <div class="track-heading">
+            <h1>Track Your Emergency Report</h1>
+            <p>
+                Enter the emergency reference number you received
+                after submitting your report.
+            </p>
+        </div>
+
+        <div class="track-card">
+            <h2>Enter Reference Number</h2>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <input
+                    type="text"
+                    name="reference"
+                    class="track-input"
+                    placeholder="Enter your emergency reference number"
+                    value="{{ search_reference }}"
+                    required
+                >
+
+                <button type="submit" class="track-button">
+                    Track Report
+                </button>
+            </form>
+        </div>
+
+        {% if incident %}
+        <div class="track-card track-result">
+            <h2>Emergency Report Details</h2>
+
+            <div class="track-status">
+                {{ incident.get_status_display|default:incident.status }}
+            </div>
+
+            <div class="track-detail">
+                <strong>Reference Number</strong>
+                <span>{{ incident.public_reference }}</span>
+            </div>
+
+            <div class="track-detail">
+                <strong>Reporter Name</strong>
+                <span>{{ incident.reporter_name|default:"Not provided" }}</span>
+            </div>
+
+            <div class="track-detail">
+                <strong>Incident Type</strong>
+                <span>{{ incident.get_incident_type_display|default:incident.incident_type }}</span>
+            </div>
+
+            <div class="track-detail">
+                <strong>Severity</strong>
+                <span>{{ incident.get_severity_display|default:incident.severity }}</span>
+            </div>
+
+            <div class="track-detail">
+                <strong>Location</strong>
+                <span>{{ incident.location }}</span>
+            </div>
+
+            <div class="track-detail">
+                <strong>Description</strong>
+                <span class="track-description">{{ incident.description }}</span>
+            </div>
+        </div>
+        <!-- Status Update Timeline -->
+        <div class="track-card track-timeline">
+            <h2>Report Status History</h2>
+
+            {% if status_history %}
+            <div class="timeline">
+
+                {% for history in status_history %}
+                <div class="timeline-item">
+
+                    <div class="timeline-marker"></div>
+
+                    <div class="timeline-content">
+                        <h3>
+                            {{ history.get_status_display|default:history.status }}
+                        </h3>
+
+                        {% if history.message %}
+                        <p>{{ history.message }}</p>
+                        {% endif %}
+
+                        <small>
+                            {{ history.created_at|date:"M d, Y" }}
+                            at
+                            {{ history.created_at|time:"h:i A" }}
+                        </small>
+                    </div>
+
+                </div>
+                {% endfor %}
+
+            </div>
+            {% else %}
+            <p>No status updates are available yet.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div style="text-align:center;">
+            <a href="{% url 'home' %}" class="track-back">
+                ← Return to Home
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

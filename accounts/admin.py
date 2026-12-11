@@ -1,6 +1,7 @@
 
 from django.contrib import admin
-from .models import Profile, Incident, IncidentStatusHistory
+from django.utils.html import format_html
+from .models import Profile, Incident, IncidentStatusHistory, IncidentMedia
 
 
 @admin.register(Profile)
@@ -40,6 +41,52 @@ class IncidentStatusHistoryInline(admin.TabularInline):
 
     readonly_fields = ('created_at',)
 
+class IncidentMediaInline(admin.TabularInline):
+
+    model = IncidentMedia
+    extra = 0
+
+    fields = (
+        'media_preview',
+        'file',
+        'media_type',
+        'upload_id',
+        'uploaded_at',
+    )
+
+    readonly_fields = (
+        'media_preview',
+        'upload_id',
+        'uploaded_at',
+    )
+
+    def media_preview(self, obj):
+
+        if not obj or not obj.file:
+            return '-'
+
+        if obj.media_type == 'photo':
+            return format_html(
+                '<a href="{}" target="_blank">'
+                '<img src="{}" style="max-width:180px; max-height:130px; '
+                'object-fit:contain; border-radius:6px;">'
+                '</a>',
+                obj.file.url,
+                obj.file.url
+            )
+
+        if obj.media_type == 'video':
+            return format_html(
+                '<video controls preload="metadata" '
+                'style="max-width:220px; max-height:150px;">'
+                '<source src="{}">'
+                '</video>',
+                obj.file.url
+            )
+
+        return '-'
+
+    media_preview.short_description = 'Preview'
 
 @admin.register(Incident)
 class IncidentAdmin(admin.ModelAdmin):
@@ -47,7 +94,7 @@ class IncidentAdmin(admin.ModelAdmin):
     list_display = (
         'id',
         'incident_type',
-        'reporter',
+        'display_reporter',
         'severity',
         'priority_level',
         'priority_score',
@@ -77,7 +124,14 @@ class IncidentAdmin(admin.ModelAdmin):
 
     ordering = ('-created_at',)
 
-    inlines = [IncidentStatusHistoryInline]
+    inlines = [IncidentStatusHistoryInline,
+    IncidentMediaInline,]
+
+    @admin.display(description='Reporter')
+    def display_reporter(self, obj):
+        if obj.reporter:
+            return obj.reporter.username
+        return obj.reporter_name or 'Anonymous'
 
     def save_model(self, request, obj, form, change):
         obj.calculate_priority()

@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "rescueconnect-static-v1";
+const CACHE_NAME = "rescueconnect-static-v3";
 
 // Activate the service worker immediately.
 self.addEventListener("install", (event) => {
@@ -12,15 +12,18 @@ self.addEventListener("activate", (event) => {
         caches.keys().then((cacheNames) => {
             return Promise.all(
                 cacheNames
-                    .filter((name) => name.startsWith("rescueconnect-static-") && name !== CACHE_NAME)
+                    .filter(
+                        (name) =>
+                            name.startsWith("rescueconnect-static-") &&
+                            name !== CACHE_NAME
+                    )
                     .map((name) => caches.delete(name))
             );
         }).then(() => self.clients.claim())
     );
 });
 
-// Cache static resources only.
-// Never cache private dashboard pages or incident reports.
+// Network-first strategy for static resources.
 self.addEventListener("fetch", (event) => {
     const request = event.request;
     const url = new URL(request.url);
@@ -34,12 +37,8 @@ self.addEventListener("fetch", (event) => {
     }
 
     event.respondWith(
-        caches.match(request).then((cachedResponse) => {
-            if (cachedResponse) {
-                return cachedResponse;
-            }
-
-            return fetch(request).then((networkResponse) => {
+        fetch(request)
+            .then((networkResponse) => {
                 if (networkResponse.ok) {
                     const responseToCache = networkResponse.clone();
 
@@ -49,7 +48,18 @@ self.addEventListener("fetch", (event) => {
                 }
 
                 return networkResponse;
-            });
-        })
+            })
+            .catch(async () => {
+                const cachedResponse = await caches.match(request);
+
+                if (cachedResponse) {
+                    return cachedResponse;
+                }
+
+                return new Response("Resource unavailable offline.", {
+                    status: 503,
+                    statusText: "Service Unavailable"
+                });
+            })
     );
 });

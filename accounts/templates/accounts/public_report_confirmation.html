@@ -1,0 +1,234 @@
+
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Report Submitted | RescueConnect{% endblock %}
+
+{% block extra_css %}
+<style>
+    .confirmation-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 16px;
+        background: #f1f5f9;
+    }
+
+    .confirmation-card {
+        width: 100%;
+        max-width: 560px;
+        padding: 40px 30px;
+        text-align: center;
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(20, 43, 74, 0.10);
+    }
+
+    .confirmation-icon {
+        width: 76px;
+        height: 76px;
+        margin: 0 auto 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #dcfce7;
+        color: #15803d;
+        font-size: 38px;
+        font-weight: bold;
+    }
+
+    .confirmation-card h1 {
+        color: #142b4a;
+        font-size: 27px;
+        margin-bottom: 14px;
+    }
+
+    .confirmation-card p {
+        color: #64748b;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    .reference-box {
+        padding: 16px;
+        margin: 24px 0;
+        border: 1px dashed #94a3b8;
+        border-radius: 10px;
+        background: #f8fafc;
+    }
+
+    .reference-box small {
+        display: block;
+        color: #64748b;
+        margin-bottom: 8px;
+    }
+
+    .reference-number {
+        color: #142b4a;
+        font-size: 17px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .copy-button {
+        display: inline-block;
+        margin-top: 14px;
+        padding: 9px 18px;
+        border: 1px solid #142b4a;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #142b4a;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .copy-button:hover {
+        background: #eaf0f7;
+    }
+
+    .copy-message {
+        display: block;
+        min-height: 18px;
+        margin-top: 8px;
+        color: #15803d;
+        font-size: 13px;
+    }
+
+    .confirmation-note {
+        font-size: 14px;
+    }
+
+    .confirmation-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .confirmation-button {
+        display: inline-block;
+        padding: 12px 24px;
+        background: #142b4a;
+        color: #ffffff;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+
+    .confirmation-button:hover {
+        background: #203e64;
+        color: #ffffff;
+    }
+
+    .track-button {
+        background: #0f766e;
+    }
+
+    .track-button:hover {
+        background: #115e59;
+    }
+
+    @media (max-width: 480px) {
+        .confirmation-card {
+            padding: 30px 20px;
+        }
+
+        .confirmation-card h1 {
+            font-size: 23px;
+        }
+
+        .confirmation-actions {
+            flex-direction: column;
+        }
+
+        .confirmation-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+
+{% block content %}
+<div class="confirmation-page">
+    <div class="confirmation-card">
+
+        <div class="confirmation-icon">✓</div>
+
+        <h1>Emergency Report Submitted!</h1>
+
+        <p>
+            Your emergency report has been successfully submitted to
+            RescueConnect. The relevant response team can now review
+            the incident information.
+        </p>
+
+        <div class="reference-box">
+            <small>Your Emergency Reference Number</small>
+
+            <div class="reference-number" id="referenceNumber">
+                {{ reference }}
+            </div>
+
+            <button
+                type="button"
+                class="copy-button"
+                id="copyReferenceButton">
+                Copy Reference Number
+            </button>
+
+            <span class="copy-message" id="copyMessage"
+                  aria-live="polite"></span>
+        </div>
+
+        <p class="confirmation-note">
+            Please save this reference number for future tracking.
+            You can use it to check the progress of your emergency report.
+            If the situation is life-threatening, contact the appropriate
+            emergency services directly as well.
+        </p>
+
+        <div class="confirmation-actions">
+
+            <a href="{% url 'public_track_incident_detail' reference=reference %}"
+               class="confirmation-button track-button">
+                Track This Emergency
+            </a>
+
+            <a href="{% url 'home' %}" class="confirmation-button">
+                Return to Home
+            </a>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.getElementById('copyReferenceButton').addEventListener(
+        'click',
+        async function () {
+            const reference = document.getElementById(
+                'referenceNumber'
+            ).textContent.trim();
+
+            const message = document.getElementById('copyMessage');
+
+            try {
+                await navigator.clipboard.writeText(reference);
+                message.textContent = 'Reference number copied successfully!';
+            } catch (error) {
+                message.textContent =
+                    'Unable to copy automatically. Please select and copy the number.';
+            }
+        }
+    );
+</script>
+{% endblock %}

@@ -1,7 +1,6 @@
-{% load static %}
+{% load static  i18n %}
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,8 +13,7 @@
     {% block extra_css %}{% endblock %}
 </head>
 
-<body>
-
+<body data-theme="{% if user.is_authenticated %}{{ user.profile.theme|default:'light' }}{% else %}{{ request.COOKIES.rescueconnect_theme|default:'light' }}{% endif %}">
     {% block site_header %}
     <header class="site-header">
         <div class="container header-content">
@@ -28,23 +26,67 @@
             </a>
 
             <nav class="main-nav">
-                <a href="{% url 'home' %}">Home</a>
 
-                {% if user.is_authenticated %}
-                <span class="nav-user">
-                    Hi, {{ user.username }}
-                </span>
+    <a href="{% url 'home' %}">{% trans "Home" %}</a>
 
-                <form method="post" action="{% url 'logout' %}" class="nav-form">
-                    {% csrf_token %}
-                    <button type="submit" class="nav-button">Logout</button>
-                </form>
-                {% else %}
-                <a href="{% url 'login' %}">Login</a>
-                <a href="{% url 'register' %}" class="nav-register">
-                    Get Started
-                </a>
-                {% endif %}
+<!-- Language Selector -->
+<form method="post" action="{% url 'change_language' %}" class="nav-form">
+    {% csrf_token %}
+
+    <select name="language" onchange="this.form.submit()" aria-label="Select language">
+
+        <option value="en"
+            {% if request.LANGUAGE_CODE == 'en' %}selected{% endif %}>
+            {% trans "English" %}
+        </option>
+
+        <option value="ne"
+            {% if request.LANGUAGE_CODE == 'ne' %}selected{% endif %}>
+            नेपाली
+        </option>
+
+    </select>
+</form>
+
+<!-- Theme Selector -->
+<form method="post" action="{% url 'change_theme' %}" class="nav-form">
+    {% csrf_token %}
+
+    <select name="theme" aria-label="Select theme">
+
+        <option value="light"
+            {% if user.is_authenticated and user.profile.theme == 'light' or not user.is_authenticated and request.COOKIES.rescueconnect_theme != 'dark' %}selected{% endif %}>
+            ☀️ Light
+        </option>
+
+        <option value="dark"
+            {% if user.is_authenticated and user.profile.theme == 'dark' or not user.is_authenticated and request.COOKIES.rescueconnect_theme == 'dark' %}selected{% endif %}>
+            🌙 Dark
+        </option>
+
+    </select>
+</form>
+
+{% if user.is_authenticated %}
+
+    <span class="nav-user">Hi, {{ user.username }}</span>
+
+    <form method="post" action="{% url 'logout' %}" class="nav-form">
+        {% csrf_token %}
+        <button type="submit" class="nav-button">
+            {% trans "Logout" %}
+        </button>
+    </form>
+
+{% else %}
+
+    <a href="{% url 'login' %}">{% trans "Login" %}</a>
+    <a href="{% url 'register' %}" class="nav-register">
+        {% trans "Get Started" %}
+    </a>
+
+{% endif %}
+
             </nav>
 
         </div>
@@ -77,6 +119,8 @@
     {% endblock %}
 
     <script src="{% static 'accounts/js/auth.js' %}" defer></script>
+    <script src="{% static 'accounts/js/theme.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
     <!-- Register PWA Service Worker -->
     <script>
         if ("serviceWorker" in navigator) {

@@ -1,6 +1,6 @@
 {% extends 'accounts/base.html' %}
-
-{% block title %}Create Account | RescueConnect{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Create Account" %} | RescueConnect{% endblock %}
 
 {% block content %}
 
@@ -9,11 +9,11 @@
 
         <!-- Page Heading -->
         <div class="auth-heading">
-            <span class="eyebrow">JOIN RESCUECONNECT</span>
-            <h1>Create Your Account</h1>
+            <span class="eyebrow">{% trans "JOIN RESCUECONNECT" %}</span>
+            <h1>{% trans "Create Your Account" %}</h1>
             <p>
-                Join our community to report emergencies and access
-                important safety information.
+                {% blocktrans %}Join our community to report emergencies and access important safety information.{%
+                endblocktrans %}
             </p>
         </div>
 
@@ -21,8 +21,8 @@
         <div class="auth-card">
 
             <div class="auth-card-heading">
-                <h2>Get Started</h2>
-                <p>Fill in the information below to register.</p>
+                <h2>{% trans "Get Started" %}</h2>
+                <p>{% trans "Fill in the information below to register." %}</p>
             </div>
 
             <form method="post" class="auth-form" autocomplete="on">
@@ -30,171 +30,134 @@
 
                 <!-- General Form Errors -->
                 {% if form.non_field_errors %}
-                    <div class="form-error" role="alert">
-                        {% for error in form.non_field_errors %}
-                            <p>{{ error }}</p>
-                        {% endfor %}
-                    </div>
+                <div class="form-error" role="alert">
+                    {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
                 {% endif %}
 
                 <!-- Username -->
                 <div class="form-group">
                     <label for="{{ form.username.id_for_label }}">
-                        Username
+                        {% trans "Username" %}
                     </label>
 
                     {{ form.username }}
 
                     {% for error in form.username.errors %}
-                        <small class="field-error">{{ error }}</small>
+                    <small class="field-error">{{ error }}</small>
                     {% endfor %}
                 </div>
 
                 <!-- Email -->
                 <div class="form-group">
                     <label for="{{ form.email.id_for_label }}">
-                        Email Address
+                        {% trans "Email Address" %}
                     </label>
 
                     {{ form.email }}
 
                     {% for error in form.email.errors %}
-                        <small class="field-error">{{ error }}</small>
+                    <small class="field-error">{{ error }}</small>
                     {% endfor %}
                 </div>
 
                 <!-- Password -->
                 <div class="form-group">
                     <label for="{{ form.password1.id_for_label }}">
-                        Password
+                        {% trans "Password" %}
                     </label>
 
                     <div class="password-wrapper">
                         {{ form.password1 }}
 
-                        <button
-                            type="button"
-                            class="eye-button"
-                            onclick="toggleRegistrationPassword(this)"
-                            aria-label="Show password"
-                            aria-pressed="false"
-                            title="Show password"
-                        >
-                            <svg
-                                class="eye-open"
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="21"
-                                height="21"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.8"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
-                                <circle cx="12" cy="12" r="3"/>
+                        <button type="button" class="eye-button" onclick="toggleRegistrationPassword(this)"
+                            aria-label="Show password" aria-pressed="false" title="Show password">
+                            <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" width="21" height="21"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                                <circle cx="12" cy="12" r="3" />
                             </svg>
                         </button>
                     </div>
 
                     <!-- Live Password Requirements -->
-                    <div
-                        class="password-requirements"
-                        id="password-requirements"
-                    >
+                    <div class="password-requirements" id="password-requirements">
                         <p class="requirements-title">
-                            Your password should:
+                            {% trans "Your password should:" %}
                         </p>
 
                         <ul>
                             <li id="rule-length" class="requirement">
                                 <span class="rule-icon">○</span>
-                                Contain at least 8 characters
+                                {% trans "Contain at least 8 characters" %}
                             </li>
 
                             <li id="rule-number" class="requirement">
                                 <span class="rule-icon">○</span>
-                                Not be entirely numeric
+                                {% trans "Not be entirely numeric" %}
                             </li>
 
                             <li id="rule-common" class="requirement">
                                 <span class="rule-icon">○</span>
-                                Not be a commonly used password
+                                {% trans "Not be a commonly used password" %}
                             </li>
 
                             <li id="rule-similar" class="requirement">
                                 <span class="rule-icon">○</span>
-                                Not be too similar to your username or email
+                                {% trans "Not be too similar to your username or email" %}
                             </li>
                         </ul>
                     </div>
 
                     {% for error in form.password1.errors %}
-                        <small class="field-error">{{ error }}</small>
+                    <small class="field-error">{{ error }}</small>
                     {% endfor %}
                 </div>
 
                 <!-- Confirm Password -->
                 <div class="form-group">
                     <label for="{{ form.password2.id_for_label }}">
-                        Confirm Password
+                        {% trans "Confirm Password" %}
                     </label>
 
                     <div class="password-wrapper">
                         {{ form.password2 }}
 
-                        <button
-                            type="button"
-                            class="eye-button"
-                            onclick="toggleRegistrationPassword(this)"
-                            aria-label="Show password"
-                            aria-pressed="false"
-                            title="Show password"
-                        >
-                            <svg
-                                class="eye-open"
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="21"
-                                height="21"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.8"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
-                                <circle cx="12" cy="12" r="3"/>
+                        <button type="button" class="eye-button" onclick="toggleRegistrationPassword(this)"
+                            aria-label="Show password" aria-pressed="false" title="Show password">
+                            <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" width="21" height="21"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                                <circle cx="12" cy="12" r="3" />
                             </svg>
                         </button>
                     </div>
 
                     {% for error in form.password2.errors %}
-                        <small class="field-error">{{ error }}</small>
+                    <small class="field-error">{{ error }}</small>
                     {% endfor %}
                 </div>
 
                 <!-- Submit -->
-                <button
-                    type="submit"
-                    class="button button-primary auth-submit"
-                >
-                    Create Account
+                <button type="submit" class="button button-primary auth-submit">
+                    {% trans "Create Account" %}
                 </button>
 
             </form>
 
             <!-- Login Link -->
             <div class="auth-divider">
-                <span>Already have an account?</span>
-            </div>
+                <span>{% trans "Already have an account?" %}</span>
 
-            <a href="{% url 'login' %}" class="auth-login-link">
-                Sign in to your account
-            </a>
+
+                <a href="{% url 'login' %}" class="auth-login-link">
+                    {% trans "Sign in to your account" %}
+                </a>
+            </div>
 
         </div>
 
@@ -208,32 +171,32 @@
 
 <!-- Independent Password Visibility Function -->
 <script>
-function toggleRegistrationPassword(button) {
-    const wrapper = button.closest(".password-wrapper");
+    function toggleRegistrationPassword(button) {
+        const wrapper = button.closest(".password-wrapper");
 
-    if (!wrapper) {
-        return;
-    }
+        if (!wrapper) {
+            return;
+        }
 
-    const input = wrapper.querySelector("input");
+        const input = wrapper.querySelector("input");
 
-    if (!input) {
-        return;
-    }
+        if (!input) {
+            return;
+        }
 
-    const currentlyHidden = input.type === "password";
+        const currentlyHidden = input.type === "password";
 
-    input.type = currentlyHidden ? "text" : "password";
+        input.type = currentlyHidden ? "text" : "password";
 
-    button.setAttribute("aria-pressed", String(currentlyHidden));
+        button.setAttribute("aria-pressed", String(currentlyHidden));
 
-    const label = currentlyHidden ? "Hide password" : "Show password";
+        const label = currentlyHidden ? "Hide password" : "Show password";
 
-    button.setAttribute("aria-label", label);
-    button.setAttribute("title", label);
+        button.setAttribute("aria-label", label);
+        button.setAttribute("title", label);
 
-    button.innerHTML = currentlyHidden
-        ? `
+        button.innerHTML = currentlyHidden
+            ? `
             <svg xmlns="http://www.w3.org/2000/svg"
                  width="21" height="21" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor"
@@ -245,7 +208,7 @@ function toggleRegistrationPassword(button) {
                 <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.3 0 2.5-.3 3.5-.7"/>
             </svg>
         `
-        : `
+            : `
             <svg xmlns="http://www.w3.org/2000/svg"
                  width="21" height="21" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor"
@@ -255,7 +218,7 @@ function toggleRegistrationPassword(button) {
                 <circle cx="12" cy="12" r="3"/>
             </svg>
         `;
-}
+    }
 </script>
 
 {% endblock %}
