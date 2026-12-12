@@ -1,7 +1,13 @@
 
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Profile, Incident, IncidentStatusHistory, IncidentMedia
+from .models import (
+    Profile,
+    Incident,
+    IncidentStatusHistory,
+    IncidentMedia,
+    EvacuationCenter,
+)
 
 
 @admin.register(Profile)
@@ -161,3 +167,76 @@ class IncidentAdmin(admin.ModelAdmin):
                 form.instance.save(
                     update_fields=['status', 'updated_at']
                 )
+
+
+
+@admin.register(EvacuationCenter)
+class EvacuationCenterAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'name',
+        'address',
+        'total_capacity',
+        'current_occupancy',
+        'available_spaces',
+        'status',
+        'contact_phone',
+    )
+
+    list_filter = (
+        'status',
+    )
+
+    search_fields = (
+        'name',
+        'address',
+        'contact_person',
+        'contact_phone',
+    )
+
+    readonly_fields = (
+        'created_at',
+        'updated_at',
+    )
+
+    ordering = ('name',)
+
+    fieldsets = (
+        ('Center Information', {
+            'fields': (
+                'name',
+                'description',
+                'address',
+                'latitude',
+                'longitude',
+            )
+        }),
+
+        ('Capacity Information', {
+            'fields': (
+                'total_capacity',
+                'current_occupancy',
+            )
+        }),
+
+        ('Contact Information', {
+            'fields': (
+                'contact_person',
+                'contact_phone',
+            )
+        }),
+
+        ('Facilities and Status', {
+            'fields': (
+                'facilities',
+                'status',
+            )
+        }),
+
+        ('Timestamps', {
+            'fields': (
+                'created_at',
+                'updated_at',
+            )
+        }),
+    )

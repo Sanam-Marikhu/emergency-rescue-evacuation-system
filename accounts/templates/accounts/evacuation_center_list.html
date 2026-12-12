@@ -1,0 +1,134 @@
+
+{% extends 'accounts/base.html' %}
+{% load i18n %}
+
+{% block title %}Evacuation Centers | RescueConnect{% endblock %}
+
+{% block content %}
+<section class="container" style="padding-top: 35px; padding-bottom: 50px;">
+
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+        <div>
+            <h1>Evacuation Centers</h1>
+            <p>Manage emergency shelters and available accommodation.</p>
+        </div>
+
+        <a href="{% url 'evacuation_center_add' %}" class="btn btn-primary">
+            + Add Evacuation Center
+        </a>
+    </div>
+
+    <!-- Statistics -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px;">
+
+        <div class="card" style="padding: 20px;">
+            <h3>Total Centers</h3>
+            <h2>{{ total_centers }}</h2>
+        </div>
+
+        <div class="card" style="padding: 20px;">
+            <h3>Open Centers</h3>
+            <h2>{{ open_centers }}</h2>
+        </div>
+
+        <div class="card" style="padding: 20px;">
+            <h3>Closed Centers</h3>
+            <h2>{{ closed_centers }}</h2>
+        </div>
+
+    </div>
+
+    <!-- Center List -->
+    <div class="card" style="padding: 20px; overflow-x: auto;">
+
+        <h2 style="margin-bottom: 20px;">Registered Evacuation Centers</h2>
+
+        {% if centers %}
+
+        <table style="width: 100%; border-collapse: collapse; min-width: 750px;">
+
+            <thead>
+                <tr style="text-align: left; border-bottom: 2px solid #ddd;">
+                    <th style="padding: 12px;">Center Name</th>
+                    <th style="padding: 12px;">Address</th>
+                    <th style="padding: 12px;">Capacity</th>
+                    <th style="padding: 12px;">Occupancy</th>
+                    <th style="padding: 12px;">Available</th>
+                    <th style="padding: 12px;">Status</th>
+                    <th style="padding: 12px;">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for center in centers %}
+
+                <tr style="border-bottom: 1px solid #ddd;">
+
+                    <td style="padding: 12px;">
+                        <strong>{{ center.name }}</strong>
+                    </td>
+
+                    <td style="padding: 12px;">
+                        {{ center.address }}
+                    </td>
+
+                    <td style="padding: 12px;">
+                        {{ center.total_capacity }}
+                    </td>
+
+                    <td style="padding: 12px;">
+                        {{ center.current_occupancy }}
+                    </td>
+
+                    <td style="padding: 12px;">
+                        {{ center.available_spaces }}
+                    </td>
+
+                    <td style="padding: 12px;">
+                        {{ center.get_status_display }}
+                    </td>
+
+                    <td style="padding: 12px; white-space: nowrap;">
+
+                        <a href="{% url 'evacuation_center_edit' center.id %}">
+                            Edit
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'evacuation_center_delete' center.id %}"
+                              style="display: inline;"
+                              onsubmit="return confirm('Are you sure you want to delete this evacuation center?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    style="border: none; background: none; color: #dc3545; cursor: pointer; margin-left: 8px;">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div style="text-align: center; padding: 35px;">
+            <h3>No evacuation centers registered yet.</h3>
+            <p>Add your first evacuation center to get started.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+{% endblock %}

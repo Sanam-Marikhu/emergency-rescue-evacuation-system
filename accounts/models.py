@@ -291,3 +291,121 @@ class IncidentMedia(models.Model):
 
     def __str__(self):
         return f"Incident #{self.incident.id} - {self.get_media_type_display()}"
+
+
+
+
+
+class EvacuationCenter(models.Model):
+
+    STATUS_CHOICES = [
+        ('open', 'Open'),
+        ('closed', 'Closed'),
+        ('maintenance', 'Under Maintenance'),
+    ]
+
+    name = models.CharField(
+        max_length=150,
+        unique=True,
+        verbose_name='Center Name'
+    )
+
+    description = models.TextField(
+        blank=True
+    )
+
+    address = models.CharField(
+        max_length=255
+    )
+
+    latitude = models.DecimalField(
+        max_digits=10,
+        decimal_places=7,
+        null=True,
+        blank=True
+    )
+
+    longitude = models.DecimalField(
+        max_digits=10,
+        decimal_places=7,
+        null=True,
+        blank=True
+    )
+
+    total_capacity = models.PositiveIntegerField(
+        help_text='Maximum number of people this center can accommodate.'
+    )
+
+    current_occupancy = models.PositiveIntegerField(
+        default=0,
+        help_text='Number of people currently staying at this center.'
+    )
+
+    contact_person = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    contact_phone = models.CharField(
+        max_length=20,
+        blank=True
+    )
+
+    facilities = models.TextField(
+        blank=True,
+        help_text='List available facilities, such as food, water, toilets and medical support.'
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='open'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
+
+    class Meta:
+        ordering = ['name']
+        verbose_name = 'Evacuation Center'
+        verbose_name_plural = 'Evacuation Centers'
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        super().clean()
+
+        if self.total_capacity is not None and self.total_capacity < 1:
+            raise ValidationError({
+                'total_capacity': 'Total capacity must be at least 1.'
+            })
+
+        if (
+            self.total_capacity is not None
+            and self.current_occupancy is not None
+            and self.current_occupancy > self.total_capacity
+        ):
+            raise ValidationError({
+                'current_occupancy': (
+                    'Current occupancy cannot exceed total capacity.'
+                )
+            })
+
+    @property
+    def available_spaces(self):
+        return max(
+            0,
+            self.total_capacity - self.current_occupancy
+        )
+
+    @property
+    def is_full(self):
+        return self.available_spaces == 0
+
+    def __str__(self):
+        return self.name

@@ -16,8 +16,29 @@ from django.utils import translation
 from django.conf import settings
 from PIL import Image, UnidentifiedImageError
 
-from .forms import RegisterForm,IncidentForm,PublicIncidentForm
-from .models import Profile,Incident,IncidentStatusHistory, IncidentMedia
+from .forms import (
+    RegisterForm,
+    IncidentForm,
+    PublicIncidentForm,
+    EvacuationCenterForm,
+)
+
+from .models import (
+    Profile,
+    Incident,
+    IncidentStatusHistory,
+    IncidentMedia,
+    EvacuationCenter,
+)
+
+def rescue_required(user):
+    if user.is_staff or user.is_superuser:
+        return False
+
+    if not hasattr(user, 'profile'):
+        return False
+
+    return user.profile.role == 'rescue'
 
 def validate_incident_media(upload):
     extension = upload.name.rsplit('.', 1)[-1].lower() if '.' in upload.name else ''
@@ -849,3 +870,121 @@ def notifications(request):
         'accounts/notifications.html',
         context
     )
+
+
+
+@login_required
+def evacuation_center_list(request):
+
+    if not rescue_required(request.user):
+        raise PermissionDenied
+
+    centers = EvacuationCenter.objects.all()
+
+    context = {
+        'centers': centers,
+        'total_centers': centers.count(),
+        'open_centers': centers.filter(status='open').count(),
+        'closed_centers': centers.filter(status='closed').count(),
+    }
+
+    return render(
+        request,
+        'accounts/evacuation_center_list.html',
+        context
+    )
+
+
+@login_required
+def evacuation_center_add(request):
+
+    if not rescue_required(request.user):
+        raise PermissionDenied
+
+    if request.method == 'POST':
+        form = EvacuationCenterForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                'Evacuation center added successfully.'
+            )
+
+            return redirect('evacuation_center_list')
+
+    else:
+        form = EvacuationCenterForm()
+
+    return render(
+        request,
+        'accounts/evacuation_center_form.html',
+        {
+            'form': form,
+            'title': 'Add Evacuation Center',
+        }
+    )
+
+
+@login_required
+def evacuation_center_edit(request, center_id):
+
+    if not rescue_required(request.user):
+        raise PermissionDenied
+
+    center = get_object_or_404(
+        EvacuationCenter,
+        id=center_id
+    )
+
+    if request.method == 'POST':
+        form = EvacuationCenterForm(
+            request.POST,
+            instance=center
+        )
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                'Evacuation center updated successfully.'
+            )
+
+            return redirect('evacuation_center_list')
+
+    else:
+        form = EvacuationCenterForm(instance=center)
+
+    return render(
+        request,
+        'accounts/evacuation_center_form.html',
+        {
+            'form': form,
+            'title': 'Edit Evacuation Center',
+            'center': center,
+        }
+    )
+
+
+@login_required
+@require_POST
+def evacuation_center_delete(request, center_id):
+
+    if not rescue_required(request.user):
+        raise PermissionDenied
+
+    center = get_object_or_404(
+        EvacuationCenter,
+        id=center_id
+    )
+
+    center.delete()
+
+    messages.success(
+        request,
+        'Evacuation center deleted successfully.'
+    )
+
+    return redirect('evacuation_center_list')

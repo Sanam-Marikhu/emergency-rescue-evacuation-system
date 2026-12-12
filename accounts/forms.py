@@ -3,7 +3,7 @@ from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Incident
+from .models import Incident, EvacuationCenter
 
 
 class RegisterForm(UserCreationForm):
@@ -130,4 +130,88 @@ class PublicIncidentForm(forms.ModelForm):
 
         widgets = {
             **IncidentForm.Meta.widgets,
+        }
+
+
+
+
+class EvacuationCenterForm(forms.ModelForm):
+
+    class Meta:
+        model = EvacuationCenter
+
+        fields = [
+            'name',
+            'description',
+            'address',
+            'latitude',
+            'longitude',
+            'total_capacity',
+            'current_occupancy',
+            'contact_person',
+            'contact_phone',
+            'facilities',
+            'status',
+        ]
+
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter evacuation center name',
+            }),
+
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+                'placeholder': 'Describe the evacuation center',
+            }),
+
+            'address': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter full address',
+            }),
+
+            'latitude': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'step': 'any',
+                'placeholder': 'Optional GPS latitude',
+            }),
+
+            'longitude': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'step': 'any',
+                'placeholder': 'Optional GPS longitude',
+            }),
+
+            'total_capacity': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '1',
+                'step': '1',
+            }),
+
+            'current_occupancy': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '0',
+                'step': '1',
+            }),
+
+            'contact_person': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Contact person name',
+            }),
+
+            'contact_phone': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Contact phone number',
+            }),
+
+            'facilities': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+                'placeholder': 'Food, water, toilets, medical support, etc.',
+            }),
+
+            'status': forms.Select(attrs={
+                'class': 'form-control',
+            }),
         }

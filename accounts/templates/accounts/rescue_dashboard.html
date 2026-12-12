@@ -6,16 +6,37 @@
 {% block content %}
 <section class="page-section">
     <div class="container">
+
         <h1>Welcome, {{ request.user.username }}!</h1>
         <p>This is your rescue team dashboard.</p>
 
         <h2>Rescue Operations</h2>
-        <ul>
-            <li>View Assigned Incidents</li>
-            <li>Update Rescue Progress</li>
-            <li>View Incident Locations</li>
-            <li>Access Evacuation Information</li>
-        </ul>
+
+        <div class="card" style="padding: 20px; margin-bottom: 20px;">
+            <h3>Incident Management</h3>
+            <ul>
+                <li>View Assigned Incidents</li>
+                <li>Update Rescue Progress</li>
+                <li>View Incident Locations</li>
+            </ul>
+        </div>
+
+        <div class="card" style="padding: 20px;">
+
+            <h3>Evacuation Management</h3>
+
+            <p>
+                Manage emergency shelters, monitor occupancy,
+                and check available accommodation.
+            </p>
+
+            <a href="{% url 'evacuation_center_list' %}"
+               class="btn btn-primary">
+                Manage Evacuation Centers
+            </a>
+
+        </div>
+
     </div>
 </section>
 {% endblock %}

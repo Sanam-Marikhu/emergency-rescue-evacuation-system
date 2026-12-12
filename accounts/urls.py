@@ -25,6 +25,33 @@ urlpatterns = [
         views.rescue_dashboard,
         name='rescue_dashboard'
     ),
+
+        # Evacuation Center Management
+    path(
+        'rescue/evacuation-centers/',
+        views.evacuation_center_list,
+        name='evacuation_center_list'
+    ),
+
+    path(
+        'rescue/evacuation-centers/add/',
+        views.evacuation_center_add,
+        name='evacuation_center_add'
+    ),
+
+    path(
+        'rescue/evacuation-centers/<int:center_id>/edit/',
+        views.evacuation_center_edit,
+        name='evacuation_center_edit'
+    ),
+
+    path(
+        'rescue/evacuation-centers/<int:center_id>/delete/',
+        views.evacuation_center_delete,
+        name='evacuation_center_delete'
+    ),
+
+    
     path(
         'citizen/report-incident/',
         views.report_incident,
