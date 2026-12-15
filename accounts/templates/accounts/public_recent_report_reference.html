@@ -1,0 +1,227 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block title %}Recent Emergency Report | RescueConnect{% endblock %}
+
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .recent-reference-page {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 16px;
+        background: #f1f5f9;
+    }
+
+    .recent-reference-card {
+        width: 100%;
+        max-width: 520px;
+        padding: 35px 28px;
+        text-align: center;
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(20, 43, 74, 0.10);
+    }
+
+    .recent-reference-card h1 {
+        color: #142b4a;
+        font-size: 25px;
+        margin-bottom: 14px;
+    }
+
+    .recent-reference-card p {
+        color: #64748b;
+        line-height: 1.7;
+    }
+
+    .recent-reference-number {
+        margin: 22px 0;
+        padding: 16px;
+        border: 1px dashed #94a3b8;
+        border-radius: 10px;
+        background: #f8fafc;
+        color: #142b4a;
+        font-size: 16px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .recent-reference-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    .recent-reference-button {
+        display: inline-block;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        background: #142b4a;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .recent-reference-button:hover {
+        background: #203e64;
+        color: #ffffff;
+    }
+
+    .recent-track-button {
+        background: #0f766e;
+    }
+
+    .recent-track-button:hover {
+        background: #115e59;
+    }
+
+    .recent-reference-message {
+        min-height: 20px;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #15803d;
+    }
+
+    .recent-empty-message {
+        padding: 18px;
+        margin: 20px 0;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    @media (max-width: 480px) {
+        .recent-reference-card {
+            padding: 28px 18px;
+        }
+
+        .recent-reference-actions {
+            flex-direction: column;
+        }
+
+        .recent-reference-button {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+
+    body[data-theme="dark"] .recent-reference-page {
+        background: #101827;
+    }
+
+    body[data-theme="dark"] .recent-reference-card {
+        background: #182435;
+    }
+
+    body[data-theme="dark"] .recent-reference-card h1,
+    body[data-theme="dark"] .recent-reference-number {
+        color: #e5edf7;
+    }
+
+    body[data-theme="dark"] .recent-reference-card p {
+        color: #a6b4c5;
+    }
+
+    body[data-theme="dark"] .recent-reference-number,
+    body[data-theme="dark"] .recent-empty-message {
+        background: #101827;
+        border-color: #2c3b4f;
+        color: #e5edf7;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="recent-reference-page">
+    <div class="recent-reference-card">
+
+        <h1>Recent Submitted Emergency Report</h1>
+
+        <p>
+            Your most recently submitted public emergency report
+            reference is shown below.
+        </p>
+
+        <div id="recentReferenceContent" hidden>
+            <div class="recent-reference-number"
+                 id="recentReferenceNumber"></div>
+
+            <div class="recent-reference-actions">
+                <button type="button"
+                        class="recent-reference-button"
+                        id="copyRecentReference">
+                    Copy Reference
+                </button>
+
+                <a href="#"
+                   class="recent-reference-button recent-track-button"
+                   id="trackRecentEmergency">
+                    Track Emergency
+                </a>
+            </div>
+
+            <div class="recent-reference-message"
+                 id="recentReferenceMessage"
+                 role="status"
+                 aria-live="polite"></div>
+        </div>
+
+        <div id="noRecentReference" class="recent-empty-message" hidden>
+            No recent emergency reference is available on this
+            browser or device. Submit an emergency report first
+            to view its reference here.
+        </div>
+
+        <div class="recent-reference-actions">
+            <a href="{% url 'public_report_incident' %}"
+               class="recent-reference-button">
+                Back to Report Form
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const storageKey = 'rescueconnectLastPublicReference';
+
+    const reference = localStorage.getItem(storageKey);
+
+    const content = document.getElementById('recentReferenceContent');
+    const emptyMessage = document.getElementById('noRecentReference');
+    const referenceNumber = document.getElementById('recentReferenceNumber');
+    const copyButton = document.getElementById('copyRecentReference');
+    const trackLink = document.getElementById('trackRecentEmergency');
+    const message = document.getElementById('recentReferenceMessage');
+
+    if (!reference) {
+        emptyMessage.hidden = false;
+        return;
+    }
+
+    referenceNumber.textContent = reference;
+    trackLink.href = `/track-emergency/${encodeURIComponent(reference)}/`;
+    content.hidden = false;
+
+    copyButton.addEventListener('click', async function () {
+        try {
+            await navigator.clipboard.writeText(reference);
+            message.textContent = 'Reference copied successfully!';
+        } catch (error) {
+            message.textContent =
+                'Copy failed. Please select and copy the reference manually.';
+        }
+    });
+});
+</script>
+{% endblock %}

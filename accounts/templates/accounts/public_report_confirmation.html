@@ -1,4 +1,3 @@
-
 {% extends 'accounts/base.html' %}
 {% load static %}
 
@@ -177,15 +176,11 @@
                 {{ reference }}
             </div>
 
-            <button
-                type="button"
-                class="copy-button"
-                id="copyReferenceButton">
+            <button type="button" class="copy-button" id="copyReferenceButton">
                 Copy Reference Number
             </button>
 
-            <span class="copy-message" id="copyMessage"
-                  aria-live="polite"></span>
+            <span class="copy-message" id="copyMessage" aria-live="polite"></span>
         </div>
 
         <p class="confirmation-note">
@@ -198,7 +193,7 @@
         <div class="confirmation-actions">
 
             <a href="{% url 'public_track_incident_detail' reference=reference %}"
-               class="confirmation-button track-button">
+                class="confirmation-button track-button">
                 Track This Emergency
             </a>
 
@@ -212,6 +207,16 @@
 </div>
 
 <script>
+    const reference = document.getElementById(
+        'referenceNumber'
+    ).textContent.trim();
+
+    if (reference) {
+        localStorage.setItem(
+            'rescueconnectLastPublicReference',
+            reference
+        );
+    }
     document.getElementById('copyReferenceButton').addEventListener(
         'click',
         async function () {

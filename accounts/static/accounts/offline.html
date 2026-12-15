@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#142b4a">
+
+    <title>Offline | RescueConnect</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: #f1f5f9;
+            color: #142b4a;
+            font-family: Arial, sans-serif;
+        }
+
+        .offline-card {
+            width: 100%;
+            max-width: 460px;
+            padding: 40px 28px;
+            text-align: center;
+            background: #ffffff;
+            border: 1px solid #dbe3ed;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(20, 43, 74, 0.08);
+        }
+
+        .offline-icon {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #e8eef6;
+            font-size: 34px;
+        }
+
+        h1 {
+            margin: 0 0 14px;
+            font-size: 25px;
+        }
+
+        p {
+            margin: 0 0 24px;
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .offline-note {
+            padding: 13px;
+            margin-bottom: 24px;
+            background: #f8fafc;
+            border-left: 3px solid #142b4a;
+            border-radius: 5px;
+            color: #475569;
+            font-size: 13px;
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        .button {
+            display: block;
+            width: 100%;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 7px;
+            background: #142b4a;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background: #203e64;
+        }
+
+        .brand {
+            margin-top: 25px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="offline-card">
+
+        <div class="offline-icon">📡</div>
+
+        <h1>You Are Offline</h1>
+
+        <p>
+            Your internet connection is currently unavailable.
+            Some RescueConnect services may not be accessible.
+        </p>
+
+        <div class="offline-note">
+            Previously saved offline reports remain stored
+            on this device. They can be synchronized when
+            an internet connection becomes available.
+        </div>
+
+        <a href="/report-emergency/" class="button">
+            Open Emergency Reporting
+        </a>
+
+        <button class="button" onclick="window.location.reload()" style="margin-top: 12px;">
+            Try Again
+        </button>
+
+        <div class="brand">
+            RescueConnect · Every Second Matters. Every Life Counts.
+        </div>
+
+    </main>
+
+</body>
+
+</html>

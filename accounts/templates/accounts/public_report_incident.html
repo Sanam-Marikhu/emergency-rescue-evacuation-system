@@ -1,4 +1,3 @@
-
 {% extends 'accounts/base.html' %}
 {% load static %}
 
@@ -54,26 +53,22 @@
         </div>
 
         <!-- FORM -->
-        <form
-            method="POST"
-            enctype="multipart/form-data"
-            class="ir-form public-ir-form"
-            id="public-incident-report-form"
-        >
+        <form method="POST" enctype="multipart/form-data" class="ir-form public-ir-form"
+            id="public-incident-report-form">
             {% csrf_token %}
 
             {% if messages %}
-                {% for message in messages %}
-                    <div class="ir-form-errors">
-                        {{ message }}
-                    </div>
-                {% endfor %}
+            {% for message in messages %}
+            <div class="ir-form-errors">
+                {{ message }}
+            </div>
+            {% endfor %}
             {% endif %}
 
             {% if form.non_field_errors %}
-                <div class="ir-form-errors">
-                    {{ form.non_field_errors }}
-                </div>
+            <div class="ir-form-errors">
+                {{ form.non_field_errors }}
+            </div>
             {% endif %}
 
             <!-- SECTION 1: REPORTER INFORMATION -->
@@ -286,106 +281,51 @@
 
                     <div class="ir-media-actions">
 
-                        <button
-                            type="button"
-                            class="ir-media-button"
-                            onclick="document.getElementById('photo-camera').click()"
-                        >
+                        <button type="button" class="ir-media-button"
+                            onclick="document.getElementById('photo-camera').click()">
                             Take Photo
                         </button>
 
-                        <button
-                            type="button"
-                            class="ir-media-button"
-                            onclick="document.getElementById('photo-gallery').click()"
-                        >
+                        <button type="button" class="ir-media-button"
+                            onclick="document.getElementById('photo-gallery').click()">
                             Choose Photos
                         </button>
 
-                        <button
-                            type="button"
-                            class="ir-media-button"
-                            id="start-video-recording"
-                        >
+                        <button type="button" class="ir-media-button" id="start-video-recording">
                             Record Video
                         </button>
 
-                        <button
-                            type="button"
-                            class="ir-media-button"
-                            id="stop-video-recording"
-                            style="display: none;"
-                        >
+                        <button type="button" class="ir-media-button" id="stop-video-recording" style="display: none;">
                             Stop Recording
                         </button>
 
-                        <button
-                            type="button"
-                            class="ir-media-button"
-                            onclick="document.getElementById('video-gallery').click()"
-                        >
+                        <button type="button" class="ir-media-button"
+                            onclick="document.getElementById('video-gallery').click()">
                             Choose Video
                         </button>
 
                     </div>
 
-                    <input
-                        type="file"
-                        id="photo-camera"
-                        name="media"
-                        accept="image/*"
-                        capture="environment"
-                        class="ir-media-hidden-input"
-                    >
+                    <input type="file" id="photo-camera" name="media" accept="image/*" capture="environment"
+                        class="ir-media-hidden-input">
 
-                    <input
-                        type="file"
-                        id="photo-gallery"
-                        name="media"
-                        accept="image/jpeg,image/png,image/webp"
-                        multiple
-                        class="ir-media-hidden-input"
-                    >
+                    <input type="file" id="photo-gallery" name="media" accept="image/jpeg,image/png,image/webp" multiple
+                        class="ir-media-hidden-input">
 
-                    <input
-                        type="file"
-                        id="video-gallery"
-                        name="media"
-                        accept="video/mp4,video/quicktime,video/webm"
-                        class="ir-media-hidden-input"
-                    >
+                    <input type="file" id="video-gallery" name="media" accept="video/mp4,video/quicktime,video/webm"
+                        class="ir-media-hidden-input">
 
-                    <input
-                        type="file"
-                        id="recorded-video"
-                        name="media"
-                        accept="video/*"
-                        class="ir-media-hidden-input"
-                    >
+                    <input type="file" id="recorded-video" name="media" accept="video/*" class="ir-media-hidden-input">
 
-                    <video
-                        id="recording-preview"
-                        autoplay
-                        muted
-                        playsinline
-                        hidden
-                        style="width: 100%; max-width: 400px; border-radius: 10px;"
-                    ></video>
+                    <video id="recording-preview" autoplay muted playsinline hidden
+                        style="width: 100%; max-width: 400px; border-radius: 10px;"></video>
 
-                    <p
-                        id="recording-status"
-                        class="ir-recording-status"
-                    ></p>
+                    <p id="recording-status" class="ir-recording-status"></p>
 
-                    <div
-                        id="media-preview"
-                        class="ir-media-preview"
-                    ></div>
+                    <div id="media-preview" class="ir-media-preview"></div>
 
-                    <div
-                        id="media-upload-message"
-                        class="ir-media-message"
-                    ></div>
+                    <div id="media-upload-message" class="ir-media-message"></div>
+
 
                     <small class="ir-help-text">
                         Maximum photo size: 5 MB.
@@ -407,10 +347,44 @@
                 <button type="submit" class="ir-submit-button">
                     Submit Emergency Report
                 </button>
+                <div id="offline-report-message" class="ir-media-message" role="status" aria-live="polite"></div>
 
             </div>
 
         </form>
+        <!-- RECENT SUBMITTED REPORT BUTTON -->
+        <div class="recent-report-container">
+            <a href="{% url 'public_recent_report_reference' %}" id="show-recent-report" class="recent-report-button">
+                <i class="fas fa-file-alt"></i>
+                View Recent Submitted Report
+            </a>
+        </div>
+
+        <!-- OFFLINE REPORT SUCCESS -->
+        <div id="offline-sync-success" class="public-report-success" hidden>
+
+            <h3>Emergency Report Submitted Successfully!</h3>
+
+            <p>
+                Your offline emergency report has been synchronized
+                with RescueConnect.
+            </p>
+
+            <p><strong>Your Tracking Reference:</strong></p>
+
+            <div class="public-reference-container">
+                <span id="offline-public-reference"></span>
+
+                <button type="button" id="copy-offline-reference">
+                    Copy Reference
+                </button>
+            </div>
+
+            <a id="offline-track-link" href="#" class="ir-submit-button">
+                Track Your Emergency Report
+            </a>
+
+        </div>
 
         <!-- PRIVACY NOTE -->
         <p class="public-report-privacy">
@@ -426,4 +400,5 @@
 
 {% block extra_js %}
 <script src="{% static 'accounts/js/incident-media.js' %}" defer></script>
+<script src="{% static 'accounts/js/public-offline-reports.js' %}" defer></script>
 {% endblock %}

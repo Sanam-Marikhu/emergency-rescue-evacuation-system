@@ -15,6 +15,8 @@ from django.contrib.staticfiles.finders import find
 from django.utils import translation
 from django.conf import settings
 from PIL import Image, UnidentifiedImageError
+from django.core.cache import cache
+from django.core.files.storage import default_storage
 
 from .forms import RegisterForm,IncidentForm,PublicIncidentForm
 from .models import Profile,Incident,IncidentStatusHistory, IncidentMedia
@@ -310,6 +312,215 @@ def public_report_incident(request):
         {'form': form}
     )
 
+
+@require_POST
+def sync_public_offline_report(request):
+
+    # Basic IP-based rate limiting: 60 attempts per hour.
+    client_ip = request.META.get('REMOTE_ADDR', 'unknown')
+    cache_key = f'public-offline-sync:{client_ip}'
+
+    try:
+        if not cache.add(cache_key, 1, timeout=3600):
+            try:
+                attempts = cache.incr(cache_key)
+            except ValueError:
+                cache.set(cache_key, 1, timeout=3600)
+                attempts = 1
+
+            if attempts > 60:
+                response = JsonResponse({
+                    'success': False,
+                    'message': 'Too many submissions. Please try again later.'
+                }, status=429)
+
+                response['Retry-After'] = '3600'
+                return response
+
+    except Exception:
+        # Do not block emergency reports if the cache is unavailable.
+        pass
+
+    # Validate the unique local submission ID.
+    try:
+        submission_id = uuid.UUID(
+            request.POST.get('submission_id', '')
+        )
+    except (ValueError, TypeError, AttributeError):
+        return JsonResponse({
+            'success': False,
+            'message': 'Invalid submission ID.'
+        }, status=400)
+
+    # Check whether this public report was already synchronized.
+    existing = Incident.objects.filter(
+        submission_id=submission_id
+    ).first()
+
+    if existing:
+        if (
+            existing.reporter_id is not None
+            or not existing.public_reference
+        ):
+            return JsonResponse({
+                'success': False,
+                'message': 'Submission ID conflict.'
+            }, status=409)
+
+        return JsonResponse({
+            'success': True,
+            'duplicate': True,
+            'incident_id': existing.id,
+            'public_reference': str(existing.public_reference),
+            'message': 'This public report was already synchronized.'
+        })
+
+    # Validate report information using the existing public form.
+    form = PublicIncidentForm(request.POST)
+
+    if not form.is_valid():
+        return JsonResponse({
+            'success': False,
+            'message': 'Please check the submitted report.',
+            'errors': form.errors.get_json_data()
+        }, status=400)
+
+    # Collect media files and their stable upload IDs.
+    uploaded_media = request.FILES.getlist('media')
+    upload_ids = request.POST.getlist('upload_ids')
+
+    if len(uploaded_media) != len(upload_ids):
+        return JsonResponse({
+            'success': False,
+            'message': 'Attachment information is incomplete.'
+        }, status=400)
+
+    try:
+        parsed_upload_ids = [
+            uuid.UUID(value) for value in upload_ids
+        ]
+    except (ValueError, TypeError, AttributeError):
+        return JsonResponse({
+            'success': False,
+            'message': 'Invalid attachment ID.'
+        }, status=400)
+
+    if len(set(parsed_upload_ids)) != len(parsed_upload_ids):
+        return JsonResponse({
+            'success': False,
+            'message': 'Duplicate attachment IDs detected.'
+        }, status=400)
+
+    # Validate every media file before saving the incident.
+    validated_media = []
+
+    try:
+        for uploaded_file, upload_id in zip(
+            uploaded_media,
+            parsed_upload_ids
+        ):
+            media_type = validate_incident_media(uploaded_file)
+
+            validated_media.append(
+                (uploaded_file, upload_id, media_type)
+            )
+
+    except ValueError as error:
+        return JsonResponse({
+            'success': False,
+            'message': str(error)
+        }, status=400)
+
+    saved_file_names = []
+
+    try:
+        with transaction.atomic():
+
+            # Create the anonymous incident.
+            incident = form.save(commit=False)
+
+            incident.reporter = None
+            incident.status = 'pending'
+            incident.public_reference = uuid.uuid4()
+            incident.submission_id = submission_id
+
+            incident.calculate_priority()
+            incident.save()
+
+            # Save all validated attachments.
+            for uploaded_file, upload_id, media_type in validated_media:
+
+                media_record = IncidentMedia.objects.create(
+                    incident=incident,
+                    upload_id=upload_id,
+                    file=uploaded_file,
+                    media_type=media_type
+                )
+
+                saved_file_names.append(media_record.file.name)
+
+            # Create initial status history.
+            IncidentStatusHistory.objects.create(
+                incident=incident,
+                status='pending',
+                message=(
+                    'An emergency report was submitted '
+                    'through offline public reporting.'
+                ),
+                updated_by=None
+            )
+
+    except IntegrityError:
+
+        # Remove files written by a transaction that failed.
+        for file_name in saved_file_names:
+            try:
+                default_storage.delete(file_name)
+            except Exception:
+                pass
+
+        # Handle simultaneous duplicate submissions.
+        existing = Incident.objects.filter(
+            submission_id=submission_id
+        ).first()
+
+        if (
+            existing
+            and existing.reporter_id is None
+            and existing.public_reference
+        ):
+            return JsonResponse({
+                'success': True,
+                'duplicate': True,
+                'incident_id': existing.id,
+                'public_reference': str(existing.public_reference),
+                'message': 'This public report was already synchronized.'
+            })
+
+        return JsonResponse({
+            'success': False,
+            'message': 'A submission or attachment ID is already in use.'
+        }, status=409)
+
+    except Exception:
+        # Clean up uploaded files if database processing fails.
+        for file_name in saved_file_names:
+            try:
+                default_storage.delete(file_name)
+            except Exception:
+                pass
+
+        raise
+
+    return JsonResponse({
+        'success': True,
+        'duplicate': False,
+        'incident_id': incident.id,
+        'public_reference': str(incident.public_reference),
+        'message': 'Public emergency report synchronized successfully.'
+    }, status=201)
+
+
 def public_report_confirmation(request, reference):
 
     incident = get_object_or_404(
@@ -324,6 +535,11 @@ def public_report_confirmation(request, reference):
         {
             'reference': incident.public_reference,
         }
+    )
+def public_recent_report_reference(request):
+    return render(
+        request,
+        'accounts/public_recent_report_reference.html'
     )
 def public_track_incident(request, reference=None):
     from uuid import UUID

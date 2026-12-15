@@ -56,6 +56,11 @@ urlpatterns = [
     name='notifications'
     ),
     path(
+    'report-emergency/sync-offline/',
+    views.sync_public_offline_report,
+    name='sync_public_offline_report'
+    ),
+    path(
     'report-emergency/',
     views.public_report_incident,
     name='public_report_incident'
@@ -76,5 +81,10 @@ urlpatterns = [
         'track-emergency/<uuid:reference>/',
         views.public_track_incident,
         name='public_track_incident_detail'
+    ),
+    path(
+    'recent-emergency-report/',
+    views.public_recent_report_reference,
+    name='public_recent_report_reference'
     ),
 ]

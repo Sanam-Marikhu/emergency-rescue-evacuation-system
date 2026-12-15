@@ -258,3 +258,213 @@ body[data-theme="dark"] .public-reporter-note {
     outline: 3px solid rgba(32, 62, 100, 0.25);
     outline-offset: 3px;
 }
+
+/* =====================================================
+   OFFLINE REPORT SYNCHRONIZATION SUCCESS
+===================================================== */
+
+.public-report-success {
+    max-width: 700px;
+    margin: 28px auto;
+    padding: 25px;
+    border: 1px solid #b7dfc5;
+    border-left: 5px solid #198754;
+    border-radius: 12px;
+    background: #f0fdf4;
+    color: #14532d;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+/* Ensure the hidden panel stays hidden. */
+.public-report-success[hidden] {
+    display: none;
+}
+
+.public-report-success h3 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.public-report-success p {
+    margin: 10px 0;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.public-reference-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 15px 0 20px;
+}
+
+#offline-public-reference {
+    padding: 11px 14px;
+    border: 1px dashed #198754;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #14532d;
+    font-size: 13px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+#copy-offline-reference {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #198754;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#copy-offline-reference:hover {
+    background: #146c43;
+}
+
+#offline-track-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #142b4a;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+#offline-track-link:hover {
+    background: #203e64;
+}
+
+/* Dark theme */
+body[data-theme="dark"] .public-report-success {
+    border-color: #276749;
+    border-left-color: #4ade80;
+    background: #142b22;
+    color: #bbf7d0;
+}
+
+body[data-theme="dark"] #offline-public-reference {
+    border-color: #4ade80;
+    background: #182435;
+    color: #bbf7d0;
+}
+
+body[data-theme="dark"] #copy-offline-reference {
+    background: #15803d;
+}
+
+body[data-theme="dark"] #offline-track-link {
+    background: #203e64;
+}
+
+/* Mobile */
+@media (max-width: 500px) {
+    .public-report-success {
+        padding: 19px 14px;
+    }
+
+    .public-report-success h3 {
+        font-size: 17px;
+    }
+
+    .public-reference-container {
+        flex-direction: column;
+    }
+
+    #offline-public-reference,
+    #copy-offline-reference {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}/* =====================================================
+   RECENT SUBMITTED REPORT BUTTON
+===================================================== */
+
+.recent-report-container {
+    max-width: 700px;
+    margin: 20px auto;
+    text-align: center;
+}
+
+.recent-report-button {
+    padding: 12px 20px;
+    border: 1px solid #142b4a;
+    border-radius: 8px;
+    background: #142b4a;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.recent-report-button:hover {
+    background: #203e64;
+}
+
+.recent-report-button[hidden] {
+    display: none;
+}
+
+body[data-theme="dark"] .recent-report-button {
+    border-color: #3b5c83;
+    background: #203e64;
+}
+
+body[data-theme="dark"] .recent-report-button:hover {
+    background: #2d527d;
+}
+/* Offline report notification */
+#offline-report-message {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 15px 0;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+    border: 1px solid transparent;
+    transition: background 0.2s ease;
+}
+
+#offline-report-message:empty {
+    display: none;
+}
+
+#offline-report-message.is-success {
+    color: #166534;
+    background: #dcfce7;
+    border-color: #86efac;
+}
+
+#offline-report-message.is-error {
+    color: #991b1b;
+    background: #fee2e2;
+    border-color: #fca5a5;
+}
+
+/* Dark theme */
+body[data-theme="dark"] #offline-report-message.is-success {
+    color: #bbf7d0;
+    background: #143b2a;
+    border-color: #276749;
+}
+
+body[data-theme="dark"] #offline-report-message.is-error {
+    color: #fecaca;
+    background: #451f25;
+    border-color: #8b303b;
+}
